@@ -95,7 +95,8 @@ function routeForView(view) {
 }
 
 function readView() {
-  const pathname = window.location.pathname
+  const fallbackRoute = new URLSearchParams(window.location.search).get('twikky_route')
+  const pathname = (fallbackRoute || window.location.pathname).split(/[?#]/)[0]
   const value = pathname.startsWith(`${appBase}/`) ? pathname.slice(appBase.length).replace(/^\//, '') : pathname.replace(/^\//, '')
   return ['home', 'friends', 'messages', 'alerts', 'reels', 'profile', 'groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(value) ? value : 'home'
 }

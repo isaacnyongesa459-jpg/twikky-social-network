@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Twikky</title>
+  </head>
+  <body>
+    <script>
+      (function () {
+        var base = '/twikky-social-network'
+        var path = window.location.pathname.indexOf(base + '/') === 0
+          ? window.location.pathname.slice(base.length)
+          : '/'
+        var target = base + '/?twikky_route=' + encodeURIComponent(path + window.location.search + window.location.hash)
+        window.location.replace(target)
+      })()
+    </script>
+  </body>
+</html>
