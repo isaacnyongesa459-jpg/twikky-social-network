@@ -12,55 +12,111 @@ const appBase = import.meta.env.BASE_URL.replace(/\/$/, '')
 const asset = (path) => `${appBase}${path}`
 
 const seedStories = [
-  { name: 'Your story', initials: 'AO', tone: 'gold', own: true },
-  { name: 'Lerato', initials: 'LM', tone: 'rose' },
-  { name: 'David', initials: 'DK', tone: 'ocean' },
-  { name: 'Nia', initials: 'NW', tone: 'mint' },
-  { name: 'Chidi', initials: 'CO', tone: 'violet' }
+  { name: 'Your story', initials: 'AO', tone: 'gold', own: true, caption: 'Share a moment with your circle.' },
+  { name: 'Lerato', initials: 'LM', tone: 'rose', image: asset('/assets/friends.jpg'), caption: 'Saturday light.' },
+  { name: 'David', initials: 'DK', tone: 'ocean', image: asset('/assets/couple.jpg'), caption: 'A better work setup.' },
+  { name: 'Nia', initials: 'NW', tone: 'mint', image: asset('/assets/friends.jpg'), caption: 'Between meetings.' },
+  { name: 'Chidi', initials: 'CO', tone: 'violet', image: asset('/assets/couple.jpg'), caption: 'Food, friends, repeat.' },
+  { name: 'Maya', initials: 'MN', tone: 'amber', image: asset('/assets/friends.jpg'), caption: 'New week, new energy.' },
+  { name: 'Tobi', initials: 'TO', tone: 'sunset', image: asset('/assets/couple.jpg'), caption: 'The city is glowing.' }
 ]
 
 const seedPosts = [
   {
-    id: 'p1', type: 'image', author: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', time: '18 min',
+    id: 'p1', seeded: true, type: 'image', author: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', time: '18 min',
     caption: 'There is something about a slow Saturday that makes every little detail feel brighter.',
     image: asset('/assets/friends.jpg'), reactions: 248, comments: 31, shares: 12, reaction: null,
     commentsList: [{ id: 'c1', name: 'Nia W.', initials: 'NW', text: 'This is such a mood.' }]
   },
   {
-    id: 'p2', type: 'text', author: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', time: '1 hr',
+    id: 'p2', seeded: true, type: 'text', author: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', time: '1 hr',
     caption: 'Tiny reminder: your next chapter does not need to look like anyone else’s.',
     reactions: 94, comments: 18, shares: 8, reaction: null,
     commentsList: [{ id: 'c2', name: 'Amina O.', initials: 'AO', text: 'Keeping this one.' }]
   },
   {
-    id: 'p3', type: 'image', author: 'Nia Williams', handle: '@niaw', initials: 'NW', tone: 'mint', time: '3 hrs',
+    id: 'p3', seeded: true, type: 'image', author: 'Nia Williams', handle: '@niaw', initials: 'NW', tone: 'mint', time: '3 hrs',
     caption: 'Found a pocket of calm between meetings. Sending some your way.',
     image: asset('/assets/couple.jpg'), reactions: 412, comments: 46, shares: 21, reaction: 'love',
     commentsList: [{ id: 'c3', name: 'Chidi O.', initials: 'CO', text: 'The light is perfect.' }]
-  }
+  },
+  { id: 'p4', seeded: true, type: 'text', author: 'Maya Nwosu', handle: '@mayamakes', initials: 'MN', tone: 'amber', time: '4 hrs', caption: 'What is one small habit that made your week easier?', reactions: 137, comments: 29, shares: 14, reaction: null, commentsList: [{ id: 'c4', name: 'Tobi A.', initials: 'TO', text: 'Putting my phone away during breakfast.' }] },
+  { id: 'p5', seeded: true, type: 'image', author: 'Tobi Adeyemi', handle: '@tobiade', initials: 'TO', tone: 'sunset', time: '5 hrs', caption: 'A table full of good ideas and even better company.', image: asset('/assets/couple.jpg'), reactions: 321, comments: 38, shares: 19, reaction: null, commentsList: [] },
+  { id: 'p6', seeded: true, type: 'text', author: 'Seyi Bello', handle: '@seyib', initials: 'SB', tone: 'violet', time: '6 hrs', caption: 'The best product feedback usually starts with a quiet question: what felt hard?', reactions: 88, comments: 16, shares: 7, reaction: null, commentsList: [] },
+  { id: 'p7', seeded: true, type: 'video', author: 'Chidi Okoro', handle: '@chidi', initials: 'CO', tone: 'violet', time: '8 hrs', caption: 'Three seconds of Lagos rain, and suddenly the whole day slows down.', video: asset('/assets/friends.jpg'), reactions: 506, comments: 64, shares: 33, reaction: null, commentsList: [] },
+  { id: 'p8', seeded: true, type: 'text', author: 'Amara Eze', handle: '@amaraeze', initials: 'AE', tone: 'mint', time: 'Yesterday', caption: 'You are allowed to build a life that looks peaceful from the inside, not just impressive from the outside.', reactions: 672, comments: 73, shares: 41, reaction: 'love', commentsList: [] },
+  { id: 'p9', seeded: true, type: 'image', author: 'Lagos Creatives', handle: '@lagoscreatives', initials: 'LC', tone: 'gold', time: 'Yesterday', caption: 'Community prompt: show us the corner where your best work happens.', image: asset('/assets/friends.jpg'), reactions: 219, comments: 42, shares: 27, reaction: null, commentsList: [] },
+  { id: 'p10', seeded: true, type: 'text', author: 'Sunday Run Club', handle: '@sundayrunclub', initials: 'SR', tone: 'ocean', time: 'Yesterday', caption: 'Five kilometres, one new friend, zero pressure. Meet us by the park gate next Sunday.', reactions: 183, comments: 24, shares: 18, reaction: null, commentsList: [] },
+  { id: 'p11', seeded: true, type: 'video', author: 'Twikky Studio', handle: '@twikkystudio', initials: 'TS', tone: 'gold', time: '2 days', caption: 'A tiny look at how we turn a rough idea into a clear story.', video: asset('/assets/couple.jpg'), reactions: 391, comments: 35, shares: 22, reaction: null, commentsList: [] },
+  { id: 'p12', seeded: true, type: 'text', author: 'Kemi Ajayi', handle: '@kemiwrites', initials: 'KA', tone: 'rose', time: '2 days', caption: 'If you could learn one skill instantly, what would it be?', reactions: 74, comments: 51, shares: 9, reaction: null, commentsList: [] }
 ]
 
 const seedFriends = [
-  { id: 'f1', name: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', mutual: '12 mutual friends', connected: true },
-  { id: 'f2', name: 'Nia Williams', handle: '@niaw', initials: 'NW', tone: 'mint', mutual: '8 mutual friends', connected: false },
-  { id: 'f3', name: 'Chidi Okoro', handle: '@chidi', initials: 'CO', tone: 'violet', mutual: '5 mutual friends', connected: false },
-  { id: 'f4', name: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', mutual: '3 mutual friends', connected: true }
+  { id: 'f1', name: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', mutual: '12 mutual friends', connected: true, status: 'Online' },
+  { id: 'f2', name: 'Nia Williams', handle: '@niaw', initials: 'NW', tone: 'mint', mutual: '8 mutual friends', connected: false, status: '2h ago' },
+  { id: 'f3', name: 'Chidi Okoro', handle: '@chidi', initials: 'CO', tone: 'violet', mutual: '5 mutual friends', connected: false, status: 'Online' },
+  { id: 'f4', name: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', mutual: '3 mutual friends', connected: true, status: 'Active yesterday' },
+  { id: 'f5', name: 'Maya Nwosu', handle: '@mayamakes', initials: 'MN', tone: 'amber', mutual: '7 mutual friends', connected: false, status: 'Online' },
+  { id: 'f6', name: 'Tobi Adeyemi', handle: '@tobiade', initials: 'TO', tone: 'sunset', mutual: '4 mutual friends', connected: false, status: '5m ago' },
+  { id: 'f7', name: 'Seyi Bello', handle: '@seyib', initials: 'SB', tone: 'violet', mutual: '2 mutual friends', connected: true, status: '1h ago' },
+  { id: 'f8', name: 'Amara Eze', handle: '@amaraeze', initials: 'AE', tone: 'mint', mutual: '9 mutual friends', connected: false, status: 'Online' },
+  { id: 'f9', name: 'Kemi Ajayi', handle: '@kemiwrites', initials: 'KA', tone: 'rose', mutual: '6 mutual friends', connected: false, status: 'Yesterday' },
+  { id: 'f10', name: 'Noah Mensah', handle: '@noahm', initials: 'NM', tone: 'ocean', mutual: '3 mutual friends', connected: false, status: 'Online' }
+]
+
+const seedThreads = [
+  { name: 'Lerato Mbeki', initials: 'LM', tone: 'rose', preview: 'That sounds perfect.', time: '2m', unread: 0, online: true, status: 'Active now', messages: [{ from: 'them', text: 'Hey! Are we still on for Saturday?', time: '10:42' }, { from: 'me', text: 'Absolutely. I found a quiet spot near the park.', time: '10:44', state: 'Read' }, { from: 'them', text: 'That sounds perfect. I will bring the board game.', time: '10:45' }] },
+  { name: 'David Kimani', initials: 'DK', tone: 'ocean', preview: 'Sending you that link now.', time: '1h', unread: 2, online: true, status: 'Active now', messages: [{ from: 'them', text: 'Have you tried the new offline-first toolkit?', time: '09:38' }, { from: 'me', text: 'Not yet. Is it stable on Android?', time: '09:41', state: 'Delivered' }, { from: 'them', text: 'Sending you that link now. The caching guide is excellent.', time: '09:43' }] },
+  { name: 'Nia Williams', initials: 'NW', tone: 'mint', preview: 'The photos came out so well!', time: '3h', unread: 1, online: false, status: 'Active 2h ago', messages: [{ from: 'me', text: 'The gallery looked beautiful yesterday.', time: '08:12', state: 'Read' }, { from: 'them', text: 'The photos came out so well! I will send the album tonight.', time: '08:19' }] },
+  { name: 'Chidi Okoro', initials: 'CO', tone: 'violet', preview: 'Food & Stories is live.', time: '5h', unread: 0, online: true, status: 'Active now', messages: [{ from: 'them', text: 'Food & Stories is live. Can you share the first prompt?', time: '06:20' }, { from: 'me', text: 'Yes — “the meal that feels like home”.', time: '06:28', state: 'Read' }] },
+  { name: 'Maya Nwosu', initials: 'MN', tone: 'amber', preview: 'Are you joining the run?', time: 'Yesterday', unread: 3, online: false, status: 'Active yesterday', messages: [{ from: 'them', text: 'Are you joining the run on Sunday?', time: 'Yesterday' }, { from: 'them', text: 'We are meeting by the park gate at 7.', time: 'Yesterday' }] },
+  { name: 'Tobi Adeyemi', initials: 'TO', tone: 'sunset', preview: 'That sunset is unreal.', time: 'Yesterday', unread: 0, online: false, status: 'Active yesterday', messages: [{ from: 'me', text: 'Sharing the shot from the rooftop.', time: 'Yesterday', state: 'Read' }, { from: 'them', text: 'That sunset is unreal. Frame it for the community page.', time: 'Yesterday' }] },
+  { name: 'Twikky Builders', initials: 'TB', tone: 'gold', preview: 'Seyi: We should test the new flow.', time: 'Tue', unread: 5, online: true, status: '4 people active', group: true, messages: [{ from: 'them', text: 'Maya: The onboarding copy is ready.', time: 'Tue' }, { from: 'them', text: 'Seyi: We should test the new flow on smaller screens.', time: 'Tue' }, { from: 'me', text: 'I will check the Android shell tonight.', time: 'Tue', state: 'Delivered' }] },
+  { name: 'Amara Eze', initials: 'AE', tone: 'mint', preview: 'You can do this.', time: 'Mon', unread: 0, online: false, status: 'Active Monday', messages: [{ from: 'them', text: 'How is the new routine going?', time: 'Mon' }, { from: 'me', text: 'A little messy, but I am keeping at it.', time: 'Mon', state: 'Read' }, { from: 'them', text: 'You can do this. Tiny steps count.', time: 'Mon' }] },
+  { name: 'Kemi Ajayi', initials: 'KA', tone: 'rose', preview: 'Replying to your question…', time: 'Sun', unread: 1, online: true, status: 'Active now', messages: [{ from: 'them', text: 'Replying to your question: I would learn illustration.', time: 'Sun' }, { from: 'me', text: 'That would make your writing even more vivid.', time: 'Sun', state: 'Delivered' }] },
+  { name: 'Noah Mensah', initials: 'NM', tone: 'ocean', preview: 'Welcome to Lagos Creatives!', time: 'Sat', unread: 0, online: false, status: 'Active Saturday', messages: [{ from: 'them', text: 'Welcome to Lagos Creatives! We are glad you found us.', time: 'Sat' }, { from: 'me', text: 'Happy to be here. Looking forward to the next meetup.', time: 'Sat', state: 'Read' }] }
+]
+
+const seedAlerts = [
+  { icon: Heart, tone: 'rose', title: 'Nia Williams reacted Love to your post', time: '12 min ago', unread: true },
+  { icon: UserPlus, tone: 'gold', title: 'Chidi Okoro sent you a friend request', time: '1 hr ago', unread: true },
+  { icon: MessageCircle, tone: 'mint', title: 'Lerato mentioned you in a comment', time: '3 hrs ago', unread: true },
+  { icon: Gift, tone: 'violet', title: 'Your referral circle is growing', time: 'Yesterday', unread: false },
+  { icon: Heart, tone: 'rose', title: 'David Kimani liked your technology post', time: 'Yesterday', unread: false },
+  { icon: MessageCircle, tone: 'gold', title: 'Maya replied to your question about Sunday runs', time: 'Yesterday', unread: false },
+  { icon: Users, tone: 'mint', title: 'Twikky Builders has 5 new posts', time: '2 days ago', unread: false },
+  { icon: Activity, tone: 'violet', title: 'Lagos Creatives published a new prompt', time: '2 days ago', unread: false },
+  { icon: UserPlus, tone: 'gold', title: 'Amara Eze started following your profile', time: '3 days ago', unread: false },
+  { icon: Sparkles, tone: 'rose', title: 'Your post is trending in Food & Stories', time: '3 days ago', unread: false }
+]
+
+const seedReels = [
+  { id: 'r1', seeded: true, author: 'Chidi Okoro', handle: '@chidi', initials: 'CO', tone: 'violet', caption: 'Rain on Lagos streets makes every commute cinematic. #lagos #slowmoments', image: asset('/assets/friends.jpg'), reactions: 1840, comments: 96, shares: 44, audio: 'Original audio · Chidi O.' },
+  { id: 'r2', seeded: true, author: 'Maya Nwosu', handle: '@mayamakes', initials: 'MN', tone: 'amber', caption: 'A five-minute desk reset before the next big idea. #workspace #creatorlife', image: asset('/assets/couple.jpg'), reactions: 928, comments: 58, shares: 19, audio: 'Golden Hour · edit' },
+  { id: 'r3', seeded: true, author: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', caption: 'Three tiny browser tricks I use every week. #tech #buildinpublic', image: asset('/assets/friends.jpg'), reactions: 2310, comments: 121, shares: 88, audio: 'Original audio · David K.' },
+  { id: 'r4', seeded: true, author: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', caption: 'When the group chat says “one quick coffee”. #friends #weekend', image: asset('/assets/couple.jpg'), reactions: 1440, comments: 73, shares: 31, audio: 'Sunday Feeling · remix' },
+  { id: 'r5', seeded: true, author: 'Amara Eze', handle: '@amaraeze', initials: 'AE', tone: 'mint', caption: 'A reminder for the days that feel slower than planned. #mindset #softlife', image: asset('/assets/friends.jpg'), reactions: 3180, comments: 203, shares: 149, audio: 'Breathe In · Amara E.' },
+  { id: 'r6', seeded: true, author: 'Tobi Adeyemi', handle: '@tobiade', initials: 'TO', tone: 'sunset', caption: 'The easiest jollof rice upgrade is patience. #food #homecooking', image: asset('/assets/couple.jpg'), reactions: 870, comments: 47, shares: 22, audio: 'Kitchen table sounds' },
+  { id: 'r7', seeded: true, author: 'Seyi Bello', handle: '@seyib', initials: 'SB', tone: 'violet', caption: 'The funniest part of starting a side project is naming it. #comedy #builders', image: asset('/assets/friends.jpg'), reactions: 1190, comments: 64, shares: 27, audio: 'Original audio · Seyi B.' },
+  { id: 'r8', seeded: true, author: 'Kemi Ajayi', handle: '@kemiwrites', initials: 'KA', tone: 'rose', caption: 'One sentence journaling for a noisy day. #writing #reflection', image: asset('/assets/couple.jpg'), reactions: 760, comments: 35, shares: 18, audio: 'Quiet Pages · instrumental' },
+  { id: 'r9', seeded: true, author: 'Twikky Studio', handle: '@twikkystudio', initials: 'TS', tone: 'gold', caption: 'From rough note to finished post in four calm steps. #design #twikky', image: asset('/assets/friends.jpg'), reactions: 2060, comments: 112, shares: 71, audio: 'Studio loop · Twikky' },
+  { id: 'r10', seeded: true, author: 'Noah Mensah', handle: '@noahm', initials: 'NM', tone: 'ocean', caption: 'Meet the people behind Lagos Creatives. #community #meetup', image: asset('/assets/couple.jpg'), reactions: 640, comments: 29, shares: 16, audio: 'City Walk · original' }
 ]
 
 const menuGroups = [
   {
     label: 'Workspace', items: [
-      ['profile', 'Profile', UserPlus], ['friends', 'Friends', Users], ['messages', 'Messages', MessageCircle], ['reels', 'Reels', Clapperboard]
+      ['profile', 'Profile', UserPlus, 'Your identity and posts'], ['friends', 'Friends', Users, 'Connections and requests'], ['messages', 'Messages', MessageCircle, 'Private conversations'], ['reels', 'Reels', Clapperboard, 'Short videos and audio']
     ]
   },
   {
     label: 'Discover', items: [
-      ['groups', 'Groups', Users], ['pages', 'Pages', LayoutGrid], ['events', 'Events', Activity], ['saved', 'Saved', Bookmark], ['alerts', 'Birthdays & alerts', Bell]
+      ['groups', 'Groups', Users, 'Shared interests'], ['pages', 'Pages', LayoutGrid, 'Creators and communities'], ['events', 'Events', Activity, 'Plans around your circle'], ['saved', 'Saved', Bookmark, 'Keep the good stuff'], ['alerts', 'Birthdays & alerts', Bell, 'Activity and reminders']
     ]
   },
   {
     label: 'Tools', items: [
-      ['professional', 'Professional mode', BriefcaseBusiness], ['settings', 'Settings', Settings]
+      ['professional', 'Professional mode', BriefcaseBusiness, 'Understand your audience'], ['settings', 'Settings', Settings, 'Privacy and preferences']
     ]
   }
 ]
@@ -118,7 +174,7 @@ function readView() {
   const fallbackRoute = new URLSearchParams(window.location.search).get('twikky_route')
   const pathname = (fallbackRoute || window.location.pathname).split(/[?#]/)[0]
   const value = pathname.startsWith(`${appBase}/`) ? pathname.slice(appBase.length).replace(/^\//, '') : pathname.replace(/^\//, '')
-  return ['home', 'friends', 'messages', 'alerts', 'reels', 'profile', 'groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(value) ? value : 'home'
+  return ['home', 'friends', 'messages', 'alerts', 'reels', 'search', 'profile', 'groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(value) ? value : 'home'
 }
 
 export default function App() {
@@ -130,6 +186,19 @@ export default function App() {
   const [profile, setProfile] = usePersistentState('twikky-profile', { name: 'Amina Okafor', handle: '@aminaokafor', bio: 'Finding good people, good light and a reason to laugh.', location: 'Lagos, Nigeria' })
   const [toast, setToast] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    setPosts((current) => {
+      const ids = new Set(current.map((item) => item.id))
+      const seededIds = new Set(seedPosts.map((item) => item.id))
+      const normalized = current.map((item) => seededIds.has(item.id) ? { ...item, seeded: true } : item)
+      return [...normalized, ...seedPosts.filter((item) => !ids.has(item.id))]
+    })
+    setFriends((current) => {
+      const ids = new Set(current.map((item) => item.id))
+      return [...current, ...seedFriends.filter((item) => !ids.has(item.id))]
+    })
+  }, [setFriends, setPosts])
 
   useEffect(() => {
     const onPop = () => setView(readView())
@@ -179,6 +248,7 @@ export default function App() {
           {view === 'messages' && <MessagesView profile={profile} />}
           {view === 'alerts' && <AlertsView navigate={navigate} />}
           {view === 'reels' && <ReelsView posts={posts} updatePost={updatePost} createPost={createPost} profile={profile} />}
+          {view === 'search' && <SearchView navigate={navigate} />}
           {view === 'profile' && <ProfileView profile={profile} setProfile={setProfile} posts={posts} />}
           {['groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(view) && <UtilityView view={view} navigate={navigate} />}
         </main>
@@ -295,7 +365,7 @@ function Topbar({ view, onMenu, navigate }) {
       <BrandMark />
       <div className="topbar-actions">
         <button className="icon-button create-button" onClick={() => navigate('home')} aria-label="Create"><Plus size={20} /></button>
-        <button className="icon-button search-button" aria-label="Search"><Search size={19} /></button>
+        <button className="icon-button search-button" onClick={() => navigate('search')} aria-label="Search"><Search size={19} /></button>
         <button className="icon-button mobile-menu" onClick={onMenu} aria-label="Open Menu / Hub"><Menu size={21} /></button>
       </div>
     </div>
@@ -309,15 +379,15 @@ function MainNav({ view, navigate }) {
 }
 
 function MenuDrawer({ view, navigate, onClose, onLogout, profile }) {
-  return <div className="drawer-backdrop" onClick={onClose}><aside className="menu-drawer" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><BrandMark /><button className="icon-button" onClick={onClose}><X size={20} /></button></div><button className="drawer-profile" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="lg" /><span><strong>{profile.name}</strong><small>{profile.handle} · Guest space</small></span><ChevronRight size={17} /></button>{menuGroups.map((group) => <div className="drawer-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([id, label, Icon]) => <button key={id} className={`drawer-item ${view === id ? 'active' : ''}`} onClick={() => navigate(id)}><Icon size={17} />{label}{id === 'professional' && <span className="drawer-tag">New</span>}</button>)}</div>)}<button className="drawer-item drawer-ai"><Sparkles size={17} /><span>Twikky AI</span><small>Coming soon</small></button><button className="drawer-item logout-item" onClick={onLogout}><LogOut size={17} />Log out</button></aside></div>
+  return <div className="drawer-backdrop" onClick={onClose}><aside className="menu-drawer" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><BrandMark /><button className="icon-button" onClick={onClose}><X size={20} /></button></div><button className="drawer-profile" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="lg" /><span><strong>{profile.name}</strong><small>{profile.handle} · Guest space</small></span><ChevronRight size={17} /></button>{menuGroups.map((group) => <div className="drawer-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([id, label, Icon, description]) => <button key={id} className={`drawer-item ${view === id ? 'active' : ''}`} onClick={() => navigate(id)}><Icon size={17} /><span><strong>{label}</strong><small>{description}</small></span>{id === 'professional' && <em className="drawer-tag">New</em>}</button>)}</div>)}<button className="drawer-item drawer-ai"><Sparkles size={17} /><span><strong>Twikky AI</strong><small>Fresh tools for the way you think and share.</small></span><em>Coming soon</em></button><button className="drawer-item logout-item" onClick={onLogout}><LogOut size={17} />Log out</button></aside></div>
 }
 
 function HomeView({ posts, updatePost, createPost, profile }) {
-  return <div className="content-grid"><section className="main-column"><div className="section-heading"><div><p className="eyebrow">Good evening, {profile.name.split(' ')[0]}</p><h2>What is happening?</h2></div><button className="round-action"><Plus size={18} /></button></div><Stories /><PostComposer profile={profile} onCreate={createPost} />{posts.map((post) => <PostCard key={post.id} post={post} updatePost={updatePost} />)}</section><aside className="right-rail"><QuickPulse /><SuggestedPeople /></aside></div>
+  return <div className="content-grid"><section className="main-column"><div className="section-heading"><div><p className="eyebrow">Good evening, {profile.name.split(' ')[0]}</p><h2>What is happening?</h2></div><button className="round-action"><Plus size={18} /></button></div><div className="seeded-banner"><Sparkles size={15} /><span>Seeded preview content · local examples only. Your posts and interactions stay separate.</span></div><Stories /><PostComposer profile={profile} onCreate={createPost} />{posts.map((post) => <PostCard key={post.id} post={post} updatePost={updatePost} />)}</section><aside className="right-rail"><QuickPulse /><SuggestedPeople /></aside></div>
 }
 
 function Stories() {
-  return <section className="stories-card"><div className="card-heading"><span>Stories</span><button className="subtle-button">See all <ChevronRight size={14} /></button></div><div className="stories-row">{seedStories.map((story) => <button className="story" key={story.name}><div className={`story-ring ${story.own ? 'own' : ''}`}><Avatar initials={story.initials} tone={story.tone} size="xl" /></div><span>{story.name}</span>{story.own && <span className="story-plus"><Plus size={12} /></span>}</button>)}</div></section>
+  return <section className="stories-card"><div className="card-heading"><span>Stories <small className="seeded-label">sample circle</small></span><button className="subtle-button">See all <ChevronRight size={14} /></button></div><div className="stories-row">{seedStories.map((story) => <button className={`story ${story.own ? 'own-story' : ''}`} key={story.name}><div className="story-ring"><div className="story-media" style={story.image ? { backgroundImage: `url(${story.image})` } : undefined}><Avatar initials={story.initials} tone={story.tone} size="xl" /></div></div><span>{story.name}</span><small>{story.caption}</small>{!story.own && <i className="story-unseen" />}{story.own && <span className="story-plus"><Plus size={12} /></span>}</button>)}</div></section>
 }
 
 function PostComposer({ profile, onCreate, compact = false }) {
@@ -363,27 +433,27 @@ function Avatar({ initials, tone = 'gold', size = 'md' }) { return <div classNam
 
 function FriendsView({ friends, setFriends }) {
   const toggleFriend = (id) => setFriends((current) => current.map((person) => person.id === id ? { ...person, connected: !person.connected } : person))
-  return <div className="single-column"><div className="view-intro"><div><p className="eyebrow">Your people</p><h2>Friends, close by.</h2><p className="muted">Keep the circle moving with familiar faces and new connections.</p></div><button className="primary-button"><UserPlus size={17} /> Find people</button></div><div className="stat-strip"><div><strong>{friends.filter((friend) => friend.connected).length + 126}</strong><span>Friends</span></div><div><strong>3</strong><span>Requests</span></div><div><strong>18</strong><span>Suggestions</span></div></div><section className="friends-panel"><div className="panel-tabs"><button className="active">All friends</button><button>Requests <span>3</span></button><button>Suggestions</button></div><div className="friend-grid">{friends.map((person) => <div className="friend-card" key={person.id}><div className={`friend-cover cover-${person.tone}`} /><Avatar initials={person.initials} tone={person.tone} size="xl" /><div className="friend-info"><strong>{person.name}</strong><span>{person.handle}</span><small>{person.mutual}</small><button className={person.connected ? 'outline-button small-button' : 'primary-button small-button'} onClick={() => toggleFriend(person.id)}>{person.connected ? 'Friends' : 'Add friend'}</button></div></div>)}</div></section></div>
+  return <div className="single-column"><div className="view-intro"><div><p className="eyebrow">Your people</p><h2>Friends, close by.</h2><p className="muted">Keep the circle moving with familiar faces and new connections.</p></div><button className="primary-button"><UserPlus size={17} /> Find people</button></div><div className="seeded-banner"><Sparkles size={15} /><span>Seeded preview profiles keep this space active while real connections grow.</span></div><div className="stat-strip"><div><strong>{friends.filter((friend) => friend.connected).length + 126}</strong><span>Friends</span></div><div><strong>3</strong><span>Requests</span></div><div><strong>18</strong><span>Suggestions</span></div></div><section className="friends-panel"><div className="panel-tabs"><button className="active">All friends</button><button>Requests <span>3</span></button><button>Suggestions</button></div><div className="friend-grid">{friends.map((person) => <div className="friend-card" key={person.id}><div className={`friend-cover cover-${person.tone}`} /><Avatar initials={person.initials} tone={person.tone} size="xl" /><div className="friend-info"><strong>{person.name}</strong><span>{person.handle}</span><small>{person.mutual} · {person.status}</small><button className={person.connected ? 'outline-button small-button' : 'primary-button small-button'} onClick={() => toggleFriend(person.id)}>{person.connected ? 'Friends' : 'Add friend'}</button></div></div>)}</div></section></div>
 }
 
 function MessagesView({ profile }) {
   const [active, setActive] = useState('Lerato Mbeki')
   const [message, setMessage] = useState('')
-  const [threads, setThreads] = useState([{ name: 'Lerato Mbeki', initials: 'LM', tone: 'rose', preview: 'That sounds perfect.', time: '2m', messages: [{ from: 'them', text: 'Hey! Are we still on for Saturday?', time: '10:42' }, { from: 'me', text: 'Absolutely. I found a quiet spot near the park.', time: '10:44' }, { from: 'them', text: 'That sounds perfect.', time: '10:45' }] }, { name: 'David Kimani', initials: 'DK', tone: 'ocean', preview: 'Sending you that link now.', time: '1h', messages: [{ from: 'them', text: 'Sending you that link now.', time: '09:38' }] }])
+  const [threads, setThreads] = useState(seedThreads)
   const current = threads.find((thread) => thread.name === active) || threads[0]
   const send = () => { if (!message.trim()) return; setThreads((all) => all.map((thread) => thread.name === active ? { ...thread, messages: [...thread.messages, { from: 'me', text: message.trim(), time: 'now' }], preview: message.trim() } : thread)); setMessage('') }
-  return <div className="messages-layout"><section className="thread-list"><div className="messages-head"><div><p className="eyebrow">Private conversations</p><h2>Messages</h2></div><button className="icon-button"><Pencil size={17} /></button></div><div className="message-search"><Search size={15} /><input placeholder="Search messages" /></div>{threads.map((thread) => <button className={`thread-item ${thread.name === active ? 'active' : ''}`} key={thread.name} onClick={() => setActive(thread.name)}><Avatar initials={thread.initials} tone={thread.tone} size="md" /><span><strong>{thread.name}</strong><small>{thread.preview}</small></span><time>{thread.time}</time></button>)}</section><section className="conversation"><div className="conversation-head"><Avatar initials={current.initials} tone={current.tone} size="md" /><div><strong>{current.name}</strong><span>Active recently</span></div><button className="icon-button"><MoreHorizontal size={18} /></button></div><div className="message-stream"><div className="day-divider">Today</div>{current.messages.map((item, index) => <div className={`bubble-row ${item.from}`} key={`${item.text}-${index}`}><div className="message-bubble">{item.text}<small>{item.time}</small></div></div>)}</div><div className="message-compose"><button className="icon-button"><Plus size={18} /></button><input value={message} onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && send()} placeholder={`Message ${current.name.split(' ')[0]}...`} /><button className="primary-button send-button" onClick={send}><Send size={15} /></button></div></section></div>
+  return <div className="messages-layout"><section className="thread-list"><div className="messages-head"><div><p className="eyebrow">Private conversations</p><h2>Messages <small className="seeded-label">10 sample threads</small></h2></div><button className="icon-button"><Pencil size={17} /></button></div><div className="message-search"><Search size={15} /><input placeholder="Search messages" /></div>{threads.map((thread) => <button className={`thread-item ${thread.name === active ? 'active' : ''}`} key={thread.name} onClick={() => setActive(thread.name)}><span className="thread-avatar"><Avatar initials={thread.initials} tone={thread.tone} size="md" />{thread.online && <i className="online-dot" />}</span><span><strong>{thread.name}{thread.group && <small className="group-pill">GROUP</small>}</strong><small>{thread.preview}</small></span><time>{thread.time}{thread.unread > 0 && <b>{thread.unread}</b>}</time></button>)}</section><section className="conversation"><div className="conversation-head"><span className="thread-avatar"><Avatar initials={current.initials} tone={current.tone} size="md" />{current.online && <i className="online-dot" />}</span><div><strong>{current.name}</strong><span>{current.status}</span></div><button className="icon-button"><MoreHorizontal size={18} /></button></div><div className="message-stream"><div className="day-divider">Today · seeded preview conversation</div>{current.messages.map((item, index) => <div className={`bubble-row ${item.from}`} key={`${item.text}-${index}`}><div className="message-bubble">{item.text}<small>{item.time}{item.state && ` · ${item.state}`}</small></div></div>)}</div><div className="message-compose"><button className="icon-button"><Plus size={18} /></button><input value={message} onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && send()} placeholder={`Message ${current.name.split(' ')[0]}...`} /><button className="primary-button send-button" onClick={send}><Send size={15} /></button></div></section></div>
 }
 
 function AlertsView({ navigate }) {
-  const alerts = [{ icon: Heart, tone: 'rose', title: 'Nia Williams reacted Love to your post', time: '12 min ago' }, { icon: UserPlus, tone: 'gold', title: 'Chidi Okoro sent you a friend request', time: '1 hr ago' }, { icon: MessageCircle, tone: 'mint', title: 'Lerato mentioned you in a comment', time: '3 hrs ago' }, { icon: Gift, tone: 'violet', title: 'Your referral circle is growing', time: 'Yesterday' }]
-  return <div className="single-column narrow-column"><div className="view-intro"><div><p className="eyebrow">Stay close</p><h2>Alerts</h2><p className="muted">The moments that need your attention, all in one place.</p></div><button className="subtle-button">Mark all read</button></div><div className="alerts-card">{alerts.map(({ icon: Icon, tone, title, time }, index) => <button className={`alert-row ${index < 2 ? 'unread' : ''}`} key={title} onClick={() => index === 1 && navigate('friends')}><span className={`alert-icon ${tone}`}><Icon size={18} /></span><span><strong>{title}</strong><small>{time}</small></span>{index < 2 && <i />}</button>)}</div><section className="announcement-banner"><Gift size={20} /><div><strong>The first 200 people get an invite link</strong><p>Earn $0.50 per invite once the friend stays active for 2 weeks.</p></div></section></div>
+  return <div className="single-column narrow-column"><div className="view-intro"><div><p className="eyebrow">Stay close</p><h2>Notifications <small className="seeded-label">10 sample alerts</small></h2><p className="muted">The moments that need your attention, all in one place.</p></div><button className="subtle-button">Mark all read</button></div><div className="alerts-card">{seedAlerts.map(({ icon: Icon, tone, title, time, unread }, index) => <button className={`alert-row ${unread ? 'unread' : ''}`} key={title} onClick={() => index === 1 && navigate('friends')}><span className={`alert-icon ${tone}`}><Icon size={18} /></span><span><strong>{title}</strong><small>{time}</small></span>{unread && <i />}</button>)}</div><section className="announcement-banner"><Gift size={20} /><div><strong>The first 200 people get an invite link</strong><p>Earn $0.50 per invite once the friend stays active for 2 weeks.</p></div></section></div>
 }
 
 function ReelsView({ posts, updatePost, createPost, profile }) {
   const [tab, setTab] = useState('Following')
-  const videoPosts = posts.filter((post) => post.type === 'video' || post.type === 'image')
-  return <div className="reels-page"><div className="reels-head"><div><p className="eyebrow">Vertical stories, your way</p><h2>Reels</h2></div><div className="reels-tabs">{['Following', 'Trending'].map((item) => <button className={tab === item ? 'active' : ''} key={item} onClick={() => setTab(item)}>{item}</button>)}</div></div><ReelComposer profile={profile} onCreate={createPost} /><div className="reel-grid">{videoPosts.map((post) => <ReelCard key={post.id} post={post} updatePost={updatePost} />)}</div><div className="monetization-footer"><Sparkles size={16} /> Monetization is coming soon · Keep creating, keep connecting.</div></div>
+  const [reels, setReels] = useState(seedReels)
+  const updateReel = (id, updater) => setReels((current) => current.map((reel) => reel.id === id ? updater(reel) : reel))
+  return <div className="reels-page"><div className="reels-head"><div><p className="eyebrow">Vertical stories, your way</p><h2>Videos <small className="seeded-label">10 sample reels</small></h2></div><div className="reels-tabs">{['Following', 'Trending'].map((item) => <button className={tab === item ? 'active' : ''} key={item} onClick={() => setTab(item)}>{item}</button>)}</div></div><ReelComposer profile={profile} onCreate={createPost} /><div className="reel-grid">{reels.map((post) => <ReelCard key={post.id} post={post} updatePost={updateReel} />)}</div><div className="monetization-footer"><Sparkles size={16} /> Monetization is coming soon · Keep creating, keep connecting.</div></div>
 }
 
 function ReelComposer({ profile, onCreate }) {
@@ -395,7 +465,7 @@ function ReelComposer({ profile, onCreate }) {
 }
 
 function ReelCard({ post, updatePost }) {
-  return <article className="reel-card"><div className="reel-media">{post.video ? <video src={post.video} controls /> : <img src={post.image || asset('/assets/friends.jpg')} alt="Reel cover" />}<span className="public-pill"><Globe2 size={12} /> Public</span><button className="play-button"><Play size={19} fill="currentColor" /></button><div className="reel-overlay"><div><div className="reel-creator-line"><Avatar initials={post.initials} tone={post.tone} size="sm" /><strong>{post.handle}</strong><button className="follow-button">Follow</button></div><p>{post.caption}</p></div><div className="reel-actions"><button onClick={() => updatePost(post.id, (current) => ({ ...current, reactions: current.reactions + 1, reaction: 'like' }))}><Heart size={22} fill={post.reaction ? 'currentColor' : 'none'} /><span>{post.reactions}</span></button><button><MessageCircle size={22} /><span>{post.comments}</span></button><button><Share2 size={22} /><span>Share</span></button><button><Ellipsis size={22} /></button></div></div></div></article>
+  return <article className="reel-card"><div className="reel-media">{post.video ? <video src={post.video} controls /> : <img src={post.image || asset('/assets/friends.jpg')} alt={`${post.author} reel preview`} />}<span className="public-pill"><Globe2 size={12} /> Public</span><button className="play-button"><Play size={19} fill="currentColor" /></button><div className="reel-overlay"><div><div className="reel-creator-line"><Avatar initials={post.initials} tone={post.tone} size="sm" /><strong>{post.handle}</strong><button className="follow-button">Follow</button></div><p>{post.caption}</p><small className="reel-audio">♫ {post.audio}</small></div><div className="reel-actions"><button onClick={() => updatePost(post.id, (current) => ({ ...current, reactions: current.reactions + 1, reaction: 'like' }))}><Heart size={22} fill={post.reaction ? 'currentColor' : 'none'} /><span>{post.reactions}</span></button><button><MessageCircle size={22} /><span>{post.comments}</span></button><button><Share2 size={22} /><span>{post.shares}</span></button><button><Ellipsis size={22} /></button></div></div></div></article>
 }
 
 function ProfileView({ profile, setProfile, posts }) {
@@ -405,15 +475,23 @@ function ProfileView({ profile, setProfile, posts }) {
   return <div className="profile-page"><section className="profile-hero"><div className="profile-cover"><div className="profile-glow" /></div><div className="profile-hero-content"><Avatar initials="AO" tone="gold" size="xxl" /><div className="profile-summary"><p className="eyebrow">Your Twikky profile</p><h2>{profile.name}</h2><span>{profile.handle} · Lagos, Nigeria</span><p>{profile.bio}</p></div><button className="outline-button" onClick={() => { setDraft(profile); setEditing(true) }}><Pencil size={16} /> Edit profile</button></div><div className="profile-tabs"><button className="active">Posts <span>{posts.filter((post) => post.author === profile.name).length}</span></button><button>About</button><button>Friends <span>128</span></button></div></section>{editing && <div className="edit-profile-card"><div className="card-heading"><span>Edit profile</span><button className="icon-button" onClick={() => setEditing(false)}><X size={17} /></button></div><Field label="Name" value={draft.name} onChange={(value) => setDraft({ ...draft, name: value })} /><Field label="Handle" value={draft.handle} onChange={(value) => setDraft({ ...draft, handle: value })} /><label className="field"><span>Bio</span><textarea value={draft.bio} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} rows="3" /></label><button className="primary-button" onClick={save}>Save changes</button></div>}<div className="profile-stats"><div><strong>128</strong><span>Friends</span></div><div><strong>42</strong><span>Posts</span></div><div><strong>1.2k</strong><span>Reactions</span></div></div></div>
 }
 
+function SearchView({ navigate }) {
+  const [query, setQuery] = useState('')
+  const recent = ['Lagos Creatives', 'Sunday Run Club', 'Maya Nwosu', 'Twikky Studio']
+  const results = [{ name: 'Lagos Creatives', type: 'Group', detail: '12.4k members · Design and culture' }, { name: 'Maya Nwosu', type: 'Person', detail: '@mayamakes · 7 mutual friends' }, { name: 'Twikky Studio', type: 'Page', detail: '3.8k followers · Product stories' }, { name: 'Sunday Run Club', type: 'Event', detail: 'This Sunday · Lekki park gate' }]
+  const filtered = results.filter((result) => !query.trim() || `${result.name} ${result.type} ${result.detail}`.toLowerCase().includes(query.toLowerCase()))
+  return <div className="single-column narrow-column"><div className="view-intro"><div><p className="eyebrow">Find your signal</p><h2>Search Twikky</h2><p className="muted">Explore people, groups, pages and conversations in your local preview space.</p></div></div><div className="search-box"><Search size={18} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search people, groups and pages" /></div><section className="search-section"><div className="card-heading"><span>Recent searches</span><button className="subtle-button">Clear</button></div><div className="search-chips">{recent.map((item) => <button key={item} onClick={() => setQuery(item)}><Search size={13} />{item}</button>)}</div></section><section className="search-section"><div className="card-heading"><span>{query ? 'Results' : 'Suggested for you'}</span><small className="seeded-label">sample results</small></div><div className="search-results">{filtered.map((result, index) => <button className="search-result" key={result.name} onClick={() => result.type === 'Group' ? navigate('groups') : result.type === 'Page' ? navigate('pages') : undefined}><Avatar initials={result.name.split(' ').map((part) => part[0]).join('').slice(0, 2)} tone={avatarPalette[index % avatarPalette.length]} size="md" /><span><strong>{result.name}</strong><small>{result.type} · {result.detail}</small></span><ChevronRight size={16} /></button>)}</div></section></div>
+}
+
 function UtilityView({ view, navigate }) {
   const content = {
-    groups: { eyebrow: 'Find your people', title: 'Groups with a pulse.', copy: 'Gather around shared interests, neighbourhoods and the tiny obsessions that make a community feel alive.', icon: Users, cards: ['Lagos Creatives', 'Sunday Run Club', 'Food & Stories'] },
-    pages: { eyebrow: 'Follow what moves you', title: 'Pages worth a follow.', copy: 'A home for communities, creators and small brands building something thoughtful.', icon: LayoutGrid, cards: ['Twikky Studio', 'The Local Table', 'Everyday Lagos'] },
+    groups: { eyebrow: 'Find your people', title: 'Groups with a pulse.', copy: 'Gather around shared interests, neighbourhoods and the tiny obsessions that make a community feel alive.', icon: Users, cards: [{ name: 'Lagos Creatives', detail: '12.4k members · Design, culture and independent work', action: 'Join group' }, { name: 'Sunday Run Club', detail: '2.8k members · Friendly routes and weekly meetups', action: 'Join group' }, { name: 'Food & Stories', detail: '5.1k members · Recipes, memories and table talk', action: 'Join group' }, { name: 'Tech in Africa', detail: '8.7k members · Builders sharing what they are learning', action: 'Join group' }] },
+    pages: { eyebrow: 'Follow what moves you', title: 'Pages worth a follow.', copy: 'A home for communities, creators and small brands building something thoughtful.', icon: LayoutGrid, cards: [{ name: 'Twikky Studio', detail: '3.8k followers · Product stories and community notes', action: 'Follow' }, { name: 'The Local Table', detail: '6.2k followers · Food, people and places in Lagos', action: 'Follow' }, { name: 'Everyday Lagos', detail: '14.7k followers · Small details from a big city', action: 'Follow' }, { name: 'Build Kindly', detail: '2.1k followers · Sustainable habits for creative teams', action: 'Follow' }] },
     events: { eyebrow: 'Make a plan', title: 'Events on your radar.', copy: 'See what is happening around your circle and save the moments you want to remember.', icon: Activity, cards: ['Saturday park walk', 'Open mic night', 'Creator coffee'] },
     saved: { eyebrow: 'Keep the good stuff', title: 'Saved posts.', copy: 'Your private shelf for ideas, stories and posts you want to come back to.', icon: Bookmark, cards: ['Three ways to make space', 'A slow Saturday', 'How to start a group'] },
     settings: { eyebrow: 'Make it yours', title: 'Settings.', copy: 'Control your account, notifications, privacy and the way Twikky feels on your devices.', icon: Settings, cards: ['Account preferences', 'Notifications', 'Privacy & safety'] },
     professional: { eyebrow: 'Build your signal', title: 'Professional mode.', copy: 'See the tools that will help you understand your audience and share with intention. Monetization is coming soon.', icon: BriefcaseBusiness, cards: ['Creator insights', 'Audience growth', 'Content tools'] }
   }[view]
   const Icon = content.icon
-  return <div className="utility-page"><section className="utility-hero"><div className="utility-icon"><Icon size={27} /></div><p className="eyebrow">{content.eyebrow}</p><h2>{content.title}</h2><p>{content.copy}</p>{view === 'settings' && <button className="outline-button" onClick={() => navigate('profile')}><ShieldCheck size={16} /> Review profile</button>}</section><div className="utility-cards">{content.cards.map((card, index) => <article className="utility-card" key={card}><span>0{index + 1}</span><div><strong>{card}</strong><p>{view === 'settings' ? 'Ready to configure when your account backend is connected.' : 'A thoughtfully designed space for your next conversation.'}</p></div><ChevronRight size={17} /></article>)}</div><div className="utility-note"><Sparkles size={17} /><span>These frontend spaces are ready for the next layer of Twikky.</span></div></div>
+  return <div className="utility-page"><section className="utility-hero"><div className="utility-icon"><Icon size={27} /></div><p className="eyebrow">{content.eyebrow}</p><h2>{content.title}</h2><p>{content.copy}</p>{view === 'settings' && <button className="outline-button" onClick={() => navigate('profile')}><ShieldCheck size={16} /> Review profile</button>}</section>{(view === 'groups' || view === 'pages') && <div className="seeded-banner"><Sparkles size={15} /><span>Seeded preview spaces are clearly marked and can be replaced when real communities arrive.</span></div>}<div className="utility-cards">{content.cards.map((card, index) => { const item = typeof card === 'string' ? { name: card, detail: view === 'settings' ? 'Ready to configure when your account backend is connected.' : 'A thoughtfully designed space for your next conversation.', action: 'Open' } : card; return <article className="utility-card" key={item.name}><span>0{index + 1}</span><div><strong>{item.name}</strong><p>{item.detail}</p></div><button className="outline-button small-button">{item.action}</button><ChevronRight size={17} /></article> })}</div><div className="utility-note"><Sparkles size={17} /><span>These frontend spaces are ready for the next layer of Twikky.</span></div></div>
 }

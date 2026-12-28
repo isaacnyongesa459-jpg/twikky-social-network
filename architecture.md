@@ -2,7 +2,7 @@
 
 ## Product architecture
 
-Twikky is a frontend-first social networking application with one shared React application used by the browser/PWA and by the Capacitor Android shell. The current data layer is intentionally local: posts, comments, reactions, friends and profile edits are persisted in `localStorage`, while the temporary open-access session stores only a minimal non-credential identity in `sessionStorage`. Login and registration currently accept any values and never send or persist submitted credentials; a future secure authentication service can replace this boundary without changing screen components.
+Twikky is a frontend-first social networking application with one shared React application used by the browser/PWA and by the Capacitor Android shell. The current data layer is intentionally local: posts, comments, reactions, friends and profile edits are persisted in `localStorage`, while the temporary open-access session stores only a minimal non-credential identity in `sessionStorage`. Login and registration currently accept any values and never send or persist submitted credentials; a future secure authentication service can replace this boundary without changing screen components. Major surfaces also include clearly marked seeded preview records so the app feels complete on first launch.
 
 The application uses Vite + React + JavaScript, `lucide-react` for icons, and CSS custom properties for the black-and-gold visual system. View navigation is handled by stable browser paths (`/home`, `/friends`, `/messages`, `/alerts`, `/reels`, `/profile`, `/groups`, `/pages`, `/events`, `/saved`, `/settings`, `/professional`) with a small history adapter in `src/App.jsx`. The main shell uses a compact app-header row followed by a five-item top navigation row; the hamburger opens the separate Menu/Hub drawer for secondary features and account controls. The browser build is a PWA through `vite-plugin-pwa`; Android wraps the same `dist` output through Capacitor with package ID `com.twikky.social`.
 
@@ -65,6 +65,12 @@ The mark is a rounded black tile with a gold orbit ring around a white `T`, pair
 Twikky Gold `#FFD400` — bright enough to be unmistakable against black, warm enough to feel social rather than warning-coded.
 
 ## Future backend seams
+
+### Seeded preview boundary
+
+- Seed arrays in `src/App.jsx` provide first-launch stories, feed posts, conversations, reels, friends, alerts, groups, pages and search results.
+- Seeded records are presentation fixtures, not accounts or backend data, and the UI labels them as seeded preview content.
+- Reconciliation is additive: existing local posts and friends are retained, while missing seeded records are appended by stable IDs. This keeps genuine local activity intact and allows the fixture layer to be removed or replaced when a real data service arrives.
 
 - `src/lib/storage.js` is the local persistence seam; replace its operations with API calls when backend approval arrives.
 - Media objects use preview URLs now and can later map to object-storage IDs.

@@ -33,6 +33,8 @@
 - Local post creation, comments, reactions, friend interactions, profile editing, messaging and media previews must work without a backend.
 - Local image and video uploads should preview in the relevant composer.
 - Responsive menus must not overlap content or introduce horizontal scrolling.
+- Every major surface should open with realistic local preview content: stories, feed posts, conversations, reels, friend profiles, alerts, groups, pages and search results.
+- Preview records must be clearly marked in the interface as seeded preview content, remain removable/replacable later, and must never overwrite genuine user-created local records.
 
 ## Branding and mobile packaging
 
