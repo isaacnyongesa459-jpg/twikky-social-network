@@ -90,6 +90,26 @@ function usePersistentState(key, fallback) {
   return [value, setValue]
 }
 
+function useSessionState(key, fallback) {
+  const [value, setValue] = useState(() => {
+    try {
+      const stored = sessionStorage.getItem(key)
+      return stored ? JSON.parse(stored) : fallback
+    } catch {
+      return fallback
+    }
+  })
+
+  useEffect(() => {
+    try {
+      if (value === null || value === undefined) sessionStorage.removeItem(key)
+      else sessionStorage.setItem(key, JSON.stringify(value))
+    } catch { /* temporary access still works for the current tab */ }
+  }, [key, value])
+
+  return [value, setValue]
+}
+
 function routeForView(view) {
   return `${appBase}/${view === 'home' ? 'home' : view}`
 }
@@ -102,7 +122,7 @@ function readView() {
 }
 
 export default function App() {
-  const [session, setSession] = usePersistentState('twikky-session', null)
+  const [session, setSession] = useSessionState('twikky-session', null)
   const [view, setView] = useState(readView)
   const [authMode, setAuthMode] = useState('welcome')
   const [posts, setPosts] = usePersistentState('twikky-posts', seedPosts)
@@ -173,6 +193,12 @@ export default function App() {
 function AccessScreen({ mode, setMode, onGuest, onLogin }) {
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', referral: '' })
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  const enterTemporaryAccess = () => onLogin({
+    name: form.name.trim() || 'Amina Okafor',
+    handle: '@' + (form.name.trim() || 'aminaokafor').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24),
+    guest: false,
+    temporary: true
+  })
 
   if (mode === 'login' || mode === 'signup') {
     const signup = mode === 'signup'
@@ -188,7 +214,7 @@ function AccessScreen({ mode, setMode, onGuest, onLogin }) {
           <div className="access-footnote"><ShieldCheck size={15} /> Local guest access is always available.</div>
         </div>
         <div className="access-card-wrap">
-          <form className="access-card" onSubmit={(event) => { event.preventDefault(); onLogin({ name: form.name || 'Amina Okafor', handle: '@aminaokafor', guest: false }) }}>
+          <form className="access-card" onSubmit={(event) => { event.preventDefault(); enterTemporaryAccess() }}>
             <button type="button" className="back-link" onClick={() => setMode('welcome')}><ChevronLeft size={16} /> Back</button>
             <p className="eyebrow">{signup ? 'Create your space' : 'Welcome back'}</p>
             <h2>{signup ? 'Join Twikky' : 'Log in to Twikky'}</h2>
@@ -196,10 +222,10 @@ function AccessScreen({ mode, setMode, onGuest, onLogin }) {
             {signup && <div className="form-row"><Field label="First name" value={form.name} onChange={(value) => update('name', value)} placeholder="Amina" /><Field label="Last name" placeholder="Okafor" /></div>}
             {signup && <Field label="Phone number" value={form.phone} onChange={(value) => update('phone', value)} placeholder="+234 800 000 0000" />}
             <Field label="Email or phone" value={form.email} onChange={(value) => update('email', value)} placeholder="you@example.com" />
-            <Field label="Password" type="password" value={form.password} onChange={(value) => update('password', value)} placeholder="At least 8 characters" />
+            <Field label="Password" type="password" value={form.password} onChange={(value) => update('password', value)} placeholder="Enter any password" />
             {signup && <Field label="Referral code (optional)" value={form.referral} onChange={(value) => update('referral', value)} placeholder="TWIKKY-FRIEND" />}
             <button className="primary-button full-width" type="submit">{signup ? 'Sign up' : 'Log in'} <ChevronRight size={17} /></button>
-            {!signup && <button type="button" className="text-button center-button" onClick={() => window.alert('Password recovery will connect to the future backend.')}>Forgot password?</button>}
+            {!signup && <button type="button" className="text-button center-button" onClick={enterTemporaryAccess}>Forgot password?</button>}
             <p className="switch-copy">{signup ? 'Already have an account?' : 'New to Twikky?'} <button type="button" className="inline-link" onClick={() => setMode(signup ? 'login' : 'signup')}>{signup ? 'Log in' : 'Create an account'}</button></p>
             <button type="button" className="outline-button full-width" onClick={onGuest}>Continue as Guest</button>
           </form>

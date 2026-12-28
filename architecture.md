@@ -2,7 +2,7 @@
 
 ## Product architecture
 
-Twikky is a frontend-first social networking application with one shared React application used by the browser/PWA and by the Capacitor Android shell. The current data layer is intentionally local: guest sessions, posts, comments, reactions, friends and profile edits are persisted in `localStorage` so the interface remains useful before a backend exists. The state boundaries are designed so a future Node.js/Express/PostgreSQL API can replace the local store without changing screen components.
+Twikky is a frontend-first social networking application with one shared React application used by the browser/PWA and by the Capacitor Android shell. The current data layer is intentionally local: posts, comments, reactions, friends and profile edits are persisted in `localStorage`, while the temporary open-access session stores only a minimal non-credential identity in `sessionStorage`. Login and registration currently accept any values and never send or persist submitted credentials; a future secure authentication service can replace this boundary without changing screen components.
 
 The application uses Vite + React + JavaScript, `lucide-react` for icons, and CSS custom properties for the black-and-gold visual system. View navigation is handled by stable browser paths (`/home`, `/friends`, `/messages`, `/alerts`, `/reels`, `/profile`, `/groups`, `/pages`, `/events`, `/saved`, `/settings`, `/professional`) with a small history adapter in `src/App.jsx`. The browser build is a PWA through `vite-plugin-pwa`; Android wraps the same `dist` output through Capacitor with package ID `com.twikky.social`.
 

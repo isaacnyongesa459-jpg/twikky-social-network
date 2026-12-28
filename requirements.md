@@ -5,7 +5,7 @@
 - Twikky is a polished social networking frontend with a black/charcoal/gold visual identity.
 - The website is responsive for desktop and mobile browsers, installable as a PWA, and usable as a real Android application through Capacitor.
 - The product must remain functional with guest access and local preview data while backend work is pending.
-- The word “DEMO” must not appear in user-facing UI.
+- User-facing UI must not use sample-access labels or similar wording.
 
 ## Access and onboarding
 
@@ -13,6 +13,9 @@
 - Login fields for email/phone and password, forgot-password link, and create-account action.
 - Registration fields for first name, last name, phone, email, password and optional referral code.
 - Continue as Guest creates or restores a local preview session without requiring credentials.
+- Temporary development access is intentionally open: registration and login accept any entered values without verification, credential matching or password-complexity rules and proceed directly to the Home feed.
+- Temporary access stores only a minimal non-credential session in `sessionStorage`; submitted email, phone and password values are never persisted or sent externally and are cleared when the browser session ends.
+- This open-access mode is a frontend-only development boundary, separate from future secure authentication, accounts, payments and referral processing.
 
 ## Core social surfaces
 
@@ -25,7 +28,7 @@
 
 ## Local functionality
 
-- Persist suitable UI state with `localStorage`.
+- Persist suitable UI state with `localStorage`; keep temporary access session state in `sessionStorage` only.
 - Local post creation, comments, reactions, friend interactions, profile editing, messaging and media previews must work without a backend.
 - Local image and video uploads should preview in the relevant composer.
 - Responsive menus must not overlap content or introduce horizontal scrolling.
