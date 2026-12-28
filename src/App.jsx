@@ -12,13 +12,21 @@ const appBase = import.meta.env.BASE_URL.replace(/\/$/, '')
 const asset = (path) => `${appBase}${path}`
 
 const seedStories = [
-  { name: 'Your story', initials: 'AO', tone: 'gold', own: true, caption: 'Share a moment with your circle.' },
-  { name: 'Lerato', initials: 'LM', tone: 'rose', image: asset('/assets/friends.jpg'), caption: 'Saturday light.' },
-  { name: 'David', initials: 'DK', tone: 'ocean', image: asset('/assets/couple.jpg'), caption: 'A better work setup.' },
-  { name: 'Nia', initials: 'NW', tone: 'mint', image: asset('/assets/friends.jpg'), caption: 'Between meetings.' },
-  { name: 'Chidi', initials: 'CO', tone: 'violet', image: asset('/assets/couple.jpg'), caption: 'Food, friends, repeat.' },
-  { name: 'Maya', initials: 'MN', tone: 'amber', image: asset('/assets/friends.jpg'), caption: 'New week, new energy.' },
-  { name: 'Tobi', initials: 'TO', tone: 'sunset', image: asset('/assets/couple.jpg'), caption: 'The city is glowing.' }
+  { name: 'Your Story', initials: 'IK', tone: 'gold', own: true, badge: 1, kind: 'text', theme: 'story-blue', caption: 'Overheard: If you are reporting to work today, share the name of the course that you pursued so that people can avoid.' },
+  { name: 'Lloice Nyukuri', initials: 'LN', tone: 'rose', badge: 1, kind: 'image', image: asset('/assets/couple.jpg'), theme: 'story-rose', caption: 'A beautiful day with my favorite person.' },
+  { name: 'Nya B', initials: 'NB', tone: 'rose', badge: 2, kind: 'image', image: asset('/assets/friends.jpg'), theme: 'story-pink', caption: 'Pink mood, bright day.' },
+  { name: 'Kevin Mwangi', initials: 'KM', tone: 'ocean', badge: 1, kind: 'text', theme: 'story-charcoal', caption: 'Code compiled on the first try today. Should I buy a lottery ticket?' },
+  { name: 'Amina Hassan', initials: 'AH', tone: 'amber', badge: 3, kind: 'image', image: asset('/assets/couple.jpg'), theme: 'story-sunset', caption: 'Evening breeze by the beach.' },
+  { name: 'Brian Ochieng', initials: 'BO', tone: 'mint', badge: 1, kind: 'text', theme: 'story-green', caption: "Weekend football predictions are officially open. Who's taking the win?" },
+  { name: 'Faith Wanjiru', initials: 'FW', tone: 'amber', badge: 2, kind: 'image', image: asset('/assets/friends.jpg'), theme: 'story-coffee', caption: 'Late night revision mode activated.' },
+  { name: 'David Kamau', initials: 'DK', tone: 'violet', badge: 1, kind: 'text', theme: 'story-purple', caption: 'Just deployed my new web app live. Feedback welcome!' },
+  { name: 'Mercy Chepkorir', initials: 'MC', tone: 'mint', badge: 4, kind: 'image', image: asset('/assets/friends.jpg'), theme: 'story-flower', caption: 'Choosing color and sunshine today.' },
+  { name: 'Samuel Kiprop', initials: 'SK', tone: 'ocean', badge: 1, kind: 'text', theme: 'story-charcoal', caption: 'Silence is sometimes the loudest answer you can give.' },
+  { name: 'Joy Mutua', initials: 'JM', tone: 'violet', badge: 2, kind: 'image', image: asset('/assets/couple.jpg'), theme: 'story-city', caption: 'The lights are always better after sunset.' },
+  { name: 'Dennis Otieno', initials: 'DO', tone: 'mint', badge: 1, kind: 'text', theme: 'story-teal', caption: 'Looking for a clean UI designer for a quick project. DM me!' },
+  { name: 'Sharon Njeri', initials: 'SN', tone: 'gold', badge: 3, kind: 'image', image: asset('/assets/friends.jpg'), theme: 'story-yellow', caption: 'Bright ideas, brighter day.' },
+  { name: 'Collins Barasa', initials: 'CB', tone: 'amber', badge: 1, kind: 'text', theme: 'story-orange', caption: 'Good music + quiet room = best therapy.' },
+  { name: 'Esther Akinyi', initials: 'EA', tone: 'mint', badge: 2, kind: 'image', image: asset('/assets/couple.jpg'), theme: 'story-hills', caption: 'Morning walks make room for better thoughts.' }
 ]
 
 const seedPosts = [
@@ -383,11 +391,18 @@ function MenuDrawer({ view, navigate, onClose, onLogout, profile }) {
 }
 
 function HomeView({ posts, updatePost, createPost, profile, navigate }) {
-  return <div className="content-grid"><section className="main-column"><div className="section-heading"><div><p className="eyebrow">Good evening, {profile.name.split(' ')[0]}</p><h2>What is happening?</h2></div><button className="round-action"><Plus size={18} /></button></div><div className="seeded-banner"><Sparkles size={15} /><span>Seeded preview content · local examples only. Your posts and interactions stay separate.</span></div><Stories /><PostComposer profile={profile} onCreate={createPost} navigate={navigate} />{posts.map((post) => <PostCard key={post.id} post={post} updatePost={updatePost} />)}</section><aside className="right-rail"><QuickPulse /><SuggestedPeople /></aside></div>
+  return <div className="content-grid"><section className="main-column"><div className="section-heading"><div><p className="eyebrow">Good evening, {profile.name.split(' ')[0]}</p><h2>What is happening?</h2></div><button className="round-action"><Plus size={18} /></button></div><div className="seeded-banner"><Sparkles size={15} /><span>Seeded preview content · local examples only. Your posts and interactions stay separate.</span></div><PostComposer profile={profile} onCreate={createPost} navigate={navigate} /><Stories profile={profile} />{posts.map((post) => <PostCard key={post.id} post={post} updatePost={updatePost} />)}</section><aside className="right-rail"><QuickPulse /><SuggestedPeople /></aside></div>
 }
 
-function Stories() {
-  return <section className="stories-card"><div className="card-heading"><span>Stories <small className="seeded-label">sample circle</small></span><button className="subtle-button">See all <ChevronRight size={14} /></button></div><div className="stories-row">{seedStories.map((story) => <button className={`story ${story.own ? 'own-story' : ''}`} key={story.name}><div className="story-ring"><div className="story-media" style={story.image ? { backgroundImage: `url(${story.image})` } : undefined}><Avatar initials={story.initials} tone={story.tone} size="xl" /></div></div><span>{story.name}</span><small>{story.caption}</small>{!story.own && <i className="story-unseen" />}{story.own && <span className="story-plus"><Plus size={12} /></span>}</button>)}</div></section>
+function Stories({ profile }) {
+  const [activeIndex, setActiveIndex] = useState(null)
+  const [creating, setCreating] = useState(false)
+  const [customCaption, setCustomCaption] = useState('')
+  const viewerStory = activeIndex === null ? null : seedStories[activeIndex]
+  const closeViewer = () => setActiveIndex(null)
+  const moveViewer = (direction) => setActiveIndex((current) => current === null ? 0 : (current + direction + seedStories.length) % seedStories.length)
+  const createStory = () => { if (customCaption.trim()) { setCreating(false); setCustomCaption(''); setActiveIndex(0) } }
+  return <><section className="stories-card"><div className="card-heading"><span>Stories <small className="seeded-label">15 sample updates</small></span><button className="subtle-button" onClick={() => setActiveIndex(0)}>See all <ChevronRight size={14} /></button></div><div className="stories-row">{seedStories.map((story, index) => <button className={`story story-rect ${story.own ? 'own-story' : ''} ${story.theme || ''}`} key={story.name} onClick={() => story.own ? setCreating(true) : setActiveIndex(index)}><div className="story-rect-media" style={story.image ? { backgroundImage: `url(${story.image})` } : undefined}>{story.kind === 'text' && <p>{story.caption}</p>}{story.image && <Avatar initials={story.initials} tone={story.tone} size="sm" />}<b className="story-badge">{story.badge}</b></div><div className="story-rect-footer"><strong>{story.own ? 'Create story' : story.name}</strong></div>{story.own && <span className="story-plus story-plus-create"><Plus size={14} /></span>}</button>)}</div></section>{creating && <div className="story-create-backdrop" onClick={() => setCreating(false)}><section className="story-create-card" onClick={(event) => event.stopPropagation()}><div className="card-heading"><span>Create story</span><button className="icon-button" onClick={() => setCreating(false)}><X size={18} /></button></div><p className="muted">Share a quick status with your circle.</p><textarea autoFocus value={customCaption} onChange={(event) => setCustomCaption(event.target.value)} placeholder="What do you want to share?" rows="4" /><button className="primary-button full-width" onClick={createStory}>Share story <Send size={15} /></button></section></div>}{viewerStory && <div className="story-viewer-backdrop" onClick={closeViewer}><section className={`story-viewer ${viewerStory.theme || ''}`} onClick={(event) => event.stopPropagation()}><div className="story-progress"><i /><i /><i /></div><div className="story-viewer-head"><span className="story-viewer-profile"><Avatar initials={viewerStory.initials} tone={viewerStory.tone} size="sm" /><span><strong>{viewerStory.name}</strong><small>Just now · Public</small></span></span><button className="icon-button" onClick={closeViewer} aria-label="Close story"><X size={22} /></button></div><div className="story-viewer-stage" style={viewerStory.image ? { backgroundImage: `url(${viewerStory.image})` } : undefined}>{viewerStory.kind === 'text' && <p>{viewerStory.caption}</p>}{viewerStory.image && <div className="story-viewer-caption">{viewerStory.caption}</div>}</div><button className="story-viewer-zone story-viewer-prev" onClick={() => moveViewer(-1)} aria-label="Previous story" /><button className="story-viewer-zone story-viewer-next" onClick={() => moveViewer(1)} aria-label="Next story" /></section></div>}</>
 }
 
 function PostComposer({ profile, onCreate, navigate, compact = false }) {

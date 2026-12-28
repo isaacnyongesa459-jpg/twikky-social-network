@@ -20,6 +20,8 @@
 ## Core social surfaces
 
 - Home feed with top navigation, post composer, public audience indicator, photo/image/video support, stories, reaction controls, comments, share and post options.
+- Home Stories are a rectangular, horizontally scrollable 16-card carousel directly beneath the composer: one Create Story card plus 15 clearly labeled sample updates with portrait proportions, badges and readable captions.
+- Every Story card is interactive. Create Story opens a local story composer; sample stories open a full-screen viewer with progress indicators, profile header, close control and left/right navigation.
 - Reactions include Like, Love, Fire, additional reactions and Trophy, with local counts.
 - Dedicated Reels surface with Following/Trending tabs, record/upload affordances, preview, caption, hashtag, audience selector, post action and vertical viewer controls.
 - Main navigation is always a five-item top row directly below the app header: Home, Friends, Messenger, Notifications and Videos/Reels, with gold active state and unread badges.
