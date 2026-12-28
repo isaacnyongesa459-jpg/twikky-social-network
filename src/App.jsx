@@ -8,7 +8,8 @@ import {
 } from 'lucide-react'
 
 const avatarPalette = ['sunset', 'mint', 'violet', 'ocean', 'rose', 'amber']
-const asset = (path) => path
+const appBase = import.meta.env.BASE_URL.replace(/\/$/, '')
+const asset = (path) => `${appBase}${path}`
 
 const seedStories = [
   { name: 'Your story', initials: 'AO', tone: 'gold', own: true },
@@ -90,11 +91,12 @@ function usePersistentState(key, fallback) {
 }
 
 function routeForView(view) {
-  return view === 'home' ? '/home' : `/${view}`
+  return `${appBase}/${view === 'home' ? 'home' : view}`
 }
 
 function readView() {
-  const value = window.location.pathname.replace(/^\//, '')
+  const pathname = window.location.pathname
+  const value = pathname.startsWith(`${appBase}/`) ? pathname.slice(appBase.length).replace(/^\//, '') : pathname.replace(/^\//, '')
   return ['home', 'friends', 'messages', 'alerts', 'reels', 'profile', 'groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(value) ? value : 'home'
 }
 

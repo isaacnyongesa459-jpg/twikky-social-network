@@ -7,13 +7,16 @@ import './styles.css'
 
 registerSW({ immediate: true })
 
+const appBase = import.meta.env.BASE_URL.replace(/\/$/, '')
+const homePath = `${appBase}/home`
+
 CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-  if (canGoBack && window.location.pathname !== '/home') {
+  if (canGoBack && window.location.pathname !== homePath) {
     window.history.back()
     return
   }
-  if (window.location.pathname !== '/home') {
-    window.history.pushState({}, '', '/home')
+  if (window.location.pathname !== homePath) {
+    window.history.pushState({}, '', homePath)
     window.dispatchEvent(new PopStateEvent('popstate'))
   } else {
     CapacitorApp.minimizeApp().catch(() => {})
