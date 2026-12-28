@@ -1,0 +1,382 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera'
+import {
+  Activity, Bell, Bookmark, BriefcaseBusiness, Camera as CameraIcon, ChevronDown, ChevronLeft, ChevronRight,
+  CircleHelp, Clapperboard, Ellipsis, Flame, Gamepad2, Gift, Globe2, Heart, Home, ImagePlus,
+  Inbox, LayoutGrid, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Play, Plus, Search,
+  Send, Settings, Share2, ShieldCheck, Sparkles, Trophy, UserPlus, Users, Video, X, Zap
+} from 'lucide-react'
+
+const avatarPalette = ['sunset', 'mint', 'violet', 'ocean', 'rose', 'amber']
+const asset = (path) => path
+
+const seedStories = [
+  { name: 'Your story', initials: 'AO', tone: 'gold', own: true },
+  { name: 'Lerato', initials: 'LM', tone: 'rose' },
+  { name: 'David', initials: 'DK', tone: 'ocean' },
+  { name: 'Nia', initials: 'NW', tone: 'mint' },
+  { name: 'Chidi', initials: 'CO', tone: 'violet' }
+]
+
+const seedPosts = [
+  {
+    id: 'p1', type: 'image', author: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', time: '18 min',
+    caption: 'There is something about a slow Saturday that makes every little detail feel brighter.',
+    image: asset('/assets/friends.jpg'), reactions: 248, comments: 31, shares: 12, reaction: null,
+    commentsList: [{ id: 'c1', name: 'Nia W.', initials: 'NW', text: 'This is such a mood.' }]
+  },
+  {
+    id: 'p2', type: 'text', author: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', time: '1 hr',
+    caption: 'Tiny reminder: your next chapter does not need to look like anyone else’s.',
+    reactions: 94, comments: 18, shares: 8, reaction: null,
+    commentsList: [{ id: 'c2', name: 'Amina O.', initials: 'AO', text: 'Keeping this one.' }]
+  },
+  {
+    id: 'p3', type: 'image', author: 'Nia Williams', handle: '@niaw', initials: 'NW', tone: 'mint', time: '3 hrs',
+    caption: 'Found a pocket of calm between meetings. Sending some your way.',
+    image: asset('/assets/couple.jpg'), reactions: 412, comments: 46, shares: 21, reaction: 'love',
+    commentsList: [{ id: 'c3', name: 'Chidi O.', initials: 'CO', text: 'The light is perfect.' }]
+  }
+]
+
+const seedFriends = [
+  { id: 'f1', name: 'Lerato Mbeki', handle: '@leratom', initials: 'LM', tone: 'rose', mutual: '12 mutual friends', connected: true },
+  { id: 'f2', name: 'Nia Williams', handle: '@niaw', initials: 'NW', tone: 'mint', mutual: '8 mutual friends', connected: false },
+  { id: 'f3', name: 'Chidi Okoro', handle: '@chidi', initials: 'CO', tone: 'violet', mutual: '5 mutual friends', connected: false },
+  { id: 'f4', name: 'David Kimani', handle: '@davidk', initials: 'DK', tone: 'ocean', mutual: '3 mutual friends', connected: true }
+]
+
+const menuGroups = [
+  {
+    label: 'Workspace', items: [
+      ['profile', 'Profile', UserPlus], ['friends', 'Friends', Users], ['messages', 'Messages', MessageCircle], ['reels', 'Reels', Clapperboard]
+    ]
+  },
+  {
+    label: 'Discover', items: [
+      ['groups', 'Groups', Users], ['pages', 'Pages', LayoutGrid], ['events', 'Events', Activity], ['saved', 'Saved', Bookmark], ['alerts', 'Birthdays & alerts', Bell]
+    ]
+  },
+  {
+    label: 'Tools', items: [
+      ['professional', 'Professional mode', BriefcaseBusiness], ['settings', 'Settings', Settings]
+    ]
+  }
+]
+
+const reactions = [
+  { id: 'like', label: 'Like', icon: Heart, tone: 'gold' },
+  { id: 'love', label: 'Love', icon: Heart, tone: 'rose' },
+  { id: 'fire', label: 'Fire', icon: Flame, tone: 'orange' },
+  { id: 'spark', label: 'Spark', icon: Sparkles, tone: 'violet' },
+  { id: 'trophy', label: 'Trophy', icon: Trophy, tone: 'gold' }
+]
+
+function usePersistentState(key, fallback) {
+  const [value, setValue] = useState(() => {
+    try {
+      const stored = localStorage.getItem(key)
+      return stored ? JSON.parse(stored) : fallback
+    } catch {
+      return fallback
+    }
+  })
+
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(value)) } catch { /* local preview still works */ }
+  }, [key, value])
+
+  return [value, setValue]
+}
+
+function routeForView(view) {
+  return view === 'home' ? '/home' : `/${view}`
+}
+
+function readView() {
+  const value = window.location.pathname.replace(/^\//, '')
+  return ['home', 'friends', 'messages', 'alerts', 'reels', 'profile', 'groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(value) ? value : 'home'
+}
+
+export default function App() {
+  const [session, setSession] = usePersistentState('twikky-session', null)
+  const [view, setView] = useState(readView)
+  const [authMode, setAuthMode] = useState('welcome')
+  const [posts, setPosts] = usePersistentState('twikky-posts', seedPosts)
+  const [friends, setFriends] = usePersistentState('twikky-friends', seedFriends)
+  const [profile, setProfile] = usePersistentState('twikky-profile', { name: 'Amina Okafor', handle: '@aminaokafor', bio: 'Finding good people, good light and a reason to laugh.', location: 'Lagos, Nigeria' })
+  const [toast, setToast] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const onPop = () => setView(readView())
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  useEffect(() => {
+    if (!toast) return undefined
+    const timeout = window.setTimeout(() => setToast(''), 2600)
+    return () => window.clearTimeout(timeout)
+  }, [toast])
+
+  const navigate = (nextView) => {
+    setView(nextView)
+    setMenuOpen(false)
+    window.history.pushState({}, '', routeForView(nextView))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const startGuest = () => {
+    setSession({ name: 'Amina Okafor', handle: '@aminaokafor', guest: true })
+    navigate('home')
+    setToast('Your local Twikky space is ready.')
+  }
+
+  if (!session) {
+    return <AccessScreen mode={authMode} setMode={setAuthMode} onGuest={startGuest} onLogin={(user) => { setSession(user); navigate('home') }} />
+  }
+
+  const updatePost = (id, updater) => setPosts((current) => current.map((post) => post.id === id ? updater(post) : post))
+  const createPost = (post) => {
+    setPosts((current) => [{
+      id: `p-${Date.now()}`, author: profile.name, handle: profile.handle, initials: profile.name.split(' ').map((part) => part[0]).join('').slice(0, 2), tone: 'gold', time: 'now', reactions: 0, comments: 0, shares: 0, reaction: null, commentsList: [], ...post
+    }, ...current])
+    setToast('Posted to your public feed.')
+  }
+
+  return (
+    <div className="app-shell">
+      <Sidebar view={view} navigate={navigate} onMenu={() => setMenuOpen(true)} profile={profile} />
+      <div className="app-main">
+        <Topbar view={view} onMenu={() => setMenuOpen(true)} navigate={navigate} profile={profile} />
+        <main className="page-wrap">
+          {view === 'home' && <HomeView posts={posts} updatePost={updatePost} createPost={createPost} profile={profile} />}
+          {view === 'friends' && <FriendsView friends={friends} setFriends={setFriends} />}
+          {view === 'messages' && <MessagesView profile={profile} />}
+          {view === 'alerts' && <AlertsView navigate={navigate} />}
+          {view === 'reels' && <ReelsView posts={posts} updatePost={updatePost} createPost={createPost} profile={profile} />}
+          {view === 'profile' && <ProfileView profile={profile} setProfile={setProfile} posts={posts} />}
+          {['groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(view) && <UtilityView view={view} navigate={navigate} />}
+        </main>
+      </div>
+      <BottomNav view={view} navigate={navigate} />
+      {menuOpen && <MenuDrawer view={view} navigate={navigate} onClose={() => setMenuOpen(false)} onLogout={() => { setSession(null); setAuthMode('welcome') }} profile={profile} />}
+      {toast && <div className="toast"><Zap size={15} /> {toast}</div>}
+    </div>
+  )
+}
+
+function AccessScreen({ mode, setMode, onGuest, onLogin }) {
+  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', referral: '' })
+  const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+
+  if (mode === 'login' || mode === 'signup') {
+    const signup = mode === 'signup'
+    return (
+      <div className="access-layout">
+        <div className="access-brand-column">
+          <BrandMark large />
+          <div className="access-brand-copy">
+            <p className="eyebrow">Your people, your signal</p>
+            <h1>Stay in the loop.</h1>
+            <p>Share the moments that matter, find the people who make the day brighter and keep your circle close.</p>
+          </div>
+          <div className="access-footnote"><ShieldCheck size={15} /> Local guest access is always available.</div>
+        </div>
+        <div className="access-card-wrap">
+          <form className="access-card" onSubmit={(event) => { event.preventDefault(); onLogin({ name: form.name || 'Amina Okafor', handle: '@aminaokafor', guest: false }) }}>
+            <button type="button" className="back-link" onClick={() => setMode('welcome')}><ChevronLeft size={16} /> Back</button>
+            <p className="eyebrow">{signup ? 'Create your space' : 'Welcome back'}</p>
+            <h2>{signup ? 'Join Twikky' : 'Log in to Twikky'}</h2>
+            <p className="muted">{signup ? 'A few details and you are ready to share.' : 'Pick up where you left off.'}</p>
+            {signup && <div className="form-row"><Field label="First name" value={form.name} onChange={(value) => update('name', value)} placeholder="Amina" /><Field label="Last name" placeholder="Okafor" /></div>}
+            {signup && <Field label="Phone number" value={form.phone} onChange={(value) => update('phone', value)} placeholder="+234 800 000 0000" />}
+            <Field label="Email or phone" value={form.email} onChange={(value) => update('email', value)} placeholder="you@example.com" />
+            <Field label="Password" type="password" value={form.password} onChange={(value) => update('password', value)} placeholder="At least 8 characters" />
+            {signup && <Field label="Referral code (optional)" value={form.referral} onChange={(value) => update('referral', value)} placeholder="TWIKKY-FRIEND" />}
+            <button className="primary-button full-width" type="submit">{signup ? 'Sign up' : 'Log in'} <ChevronRight size={17} /></button>
+            {!signup && <button type="button" className="text-button center-button" onClick={() => window.alert('Password recovery will connect to the future backend.')}>Forgot password?</button>}
+            <p className="switch-copy">{signup ? 'Already have an account?' : 'New to Twikky?'} <button type="button" className="inline-link" onClick={() => setMode(signup ? 'login' : 'signup')}>{signup ? 'Log in' : 'Create an account'}</button></p>
+            <button type="button" className="outline-button full-width" onClick={onGuest}>Continue as Guest</button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="welcome-screen">
+      <div className="welcome-orbit orbit-one" />
+      <div className="welcome-orbit orbit-two" />
+      <div className="welcome-content">
+        <BrandMark large />
+        <p className="eyebrow">A social home for real connection</p>
+        <h1>Welcome to Twikky!</h1>
+        <p className="welcome-lede">A calmer way to keep up with your people, tell your story and discover what is next.</p>
+        <div className="welcome-actions">
+          <button className="primary-button full-width" onClick={onGuest}>Continue as Guest <ChevronRight size={18} /></button>
+          <button className="outline-button full-width" onClick={() => setMode('signup')}>Create New Account</button>
+          <button className="text-button" onClick={() => setMode('login')}>I already have an account</button>
+        </div>
+        <div className="welcome-notes">
+          <div className="announcement-card"><Sparkles size={17} /><div><strong>Twikky AI is on the way</strong><span>Fresh tools for the way you think and share.</span></div></div>
+          <div className="announcement-card"><Gift size={17} /><div><strong>Monetization is coming soon</strong><span>The first 200 people get an invite link and earn $0.50 per invite, once the friend stays active for 2 weeks.</span></div></div>
+        </div>
+        <p className="access-disclaimer"><ShieldCheck size={14} /> Guest access uses local preview data on this device.</p>
+      </div>
+    </div>
+  )
+}
+
+function Field({ label, value, onChange, placeholder, type = 'text' }) {
+  return <label className="field"><span>{label}</span><input type={type} value={value || ''} onChange={(event) => onChange?.(event.target.value)} placeholder={placeholder} /></label>
+}
+
+function BrandMark({ large = false }) {
+  return <div className={`brand-mark ${large ? 'large' : ''}`}><div className="brand-icon"><span>T</span></div><span className="brand-word">twikky</span></div>
+}
+
+function Sidebar({ view, navigate, onMenu, profile }) {
+  return <aside className="sidebar">
+    <div className="sidebar-head"><BrandMark /><button className="icon-button sidebar-menu" onClick={onMenu} aria-label="Open menu"><Menu size={20} /></button></div>
+    <button className="profile-chip" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="md" /><span><strong>{profile.name}</strong><small>{profile.handle}</small></span><ChevronDown size={15} /></button>
+    <nav className="sidebar-nav">
+      <p className="nav-label">Main menu</p>
+      <NavItem icon={Home} label="Home" active={view === 'home'} onClick={() => navigate('home')} />
+      <NavItem icon={Users} label="Friends" active={view === 'friends'} onClick={() => navigate('friends')} badge="3" />
+      <NavItem icon={MessageCircle} label="Messages" active={view === 'messages'} onClick={() => navigate('messages')} badge="2" />
+      <NavItem icon={Bell} label="Alerts" active={view === 'alerts'} onClick={() => navigate('alerts')} />
+      <NavItem icon={Clapperboard} label="Reels" active={view === 'reels'} onClick={() => navigate('reels')} />
+      <p className="nav-label secondary-label">Your space</p>
+      <NavItem icon={UserPlus} label="Profile" active={view === 'profile'} onClick={() => navigate('profile')} />
+      <NavItem icon={Bookmark} label="Saved" active={view === 'saved'} onClick={() => navigate('saved')} />
+      <NavItem icon={BriefcaseBusiness} label="Professional mode" active={view === 'professional'} onClick={() => navigate('professional')} />
+    </nav>
+    <div className="sidebar-footer"><div className="monetization-mini"><Sparkles size={15} /><span><strong>Monetization is coming soon</strong><small>Build your circle first.</small></span></div><button className="settings-link" onClick={() => navigate('settings')}><Settings size={16} /> Settings</button></div>
+  </aside>
+}
+
+function NavItem({ icon: Icon, label, active, onClick, badge }) {
+  return <button className={`nav-item ${active ? 'active' : ''}`} onClick={onClick}><Icon size={18} /><span>{label}</span>{badge && <b>{badge}</b>}</button>
+}
+
+function Topbar({ view, onMenu, navigate, profile }) {
+  const titles = { home: 'Home', friends: 'Friends', messages: 'Messages', alerts: 'Alerts', reels: 'Reels', profile: 'Profile', groups: 'Groups', pages: 'Pages', events: 'Events', saved: 'Saved posts', settings: 'Settings', professional: 'Professional mode' }
+  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu}><Menu size={21} /></button><div><p className="eyebrow">{view === 'home' ? 'Your social home' : 'Twikky space'}</p><h1>{titles[view]}</h1></div><div className="topbar-actions"><button className="icon-button search-button" aria-label="Search"><Search size={19} /></button><button className="profile-chip compact" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="sm" /><span>{profile.name.split(' ')[0]}</span></button></div></header>
+}
+
+function BottomNav({ view, navigate }) {
+  const items = [['home', Home], ['friends', Users], ['messages', MessageCircle], ['alerts', Bell], ['reels', Clapperboard]]
+  return <nav className="bottom-nav">{items.map(([id, Icon]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{id === 'home' ? 'Home' : id[0].toUpperCase() + id.slice(1)}</span></button>)}</nav>
+}
+
+function MenuDrawer({ view, navigate, onClose, onLogout, profile }) {
+  return <div className="drawer-backdrop" onClick={onClose}><aside className="menu-drawer" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><BrandMark /><button className="icon-button" onClick={onClose}><X size={20} /></button></div><button className="drawer-profile" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="lg" /><span><strong>{profile.name}</strong><small>{profile.handle} · Guest space</small></span><ChevronRight size={17} /></button>{menuGroups.map((group) => <div className="drawer-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([id, label, Icon]) => <button key={id} className={`drawer-item ${view === id ? 'active' : ''}`} onClick={() => navigate(id)}><Icon size={17} />{label}{id === 'professional' && <span className="drawer-tag">New</span>}</button>)}</div>)}<button className="drawer-item drawer-ai"><Sparkles size={17} /><span>Twikky AI</span><small>Coming soon</small></button><button className="drawer-item logout-item" onClick={onLogout}><LogOut size={17} />Log out</button></aside></div>
+}
+
+function HomeView({ posts, updatePost, createPost, profile }) {
+  return <div className="content-grid"><section className="main-column"><div className="section-heading"><div><p className="eyebrow">Good evening, {profile.name.split(' ')[0]}</p><h2>What is happening?</h2></div><button className="round-action"><Plus size={18} /></button></div><Stories /><PostComposer profile={profile} onCreate={createPost} />{posts.map((post) => <PostCard key={post.id} post={post} updatePost={updatePost} />)}</section><aside className="right-rail"><QuickPulse /><SuggestedPeople /></aside></div>
+}
+
+function Stories() {
+  return <section className="stories-card"><div className="card-heading"><span>Stories</span><button className="subtle-button">See all <ChevronRight size={14} /></button></div><div className="stories-row">{seedStories.map((story) => <button className="story" key={story.name}><div className={`story-ring ${story.own ? 'own' : ''}`}><Avatar initials={story.initials} tone={story.tone} size="xl" /></div><span>{story.name}</span>{story.own && <span className="story-plus"><Plus size={12} /></span>}</button>)}</div></section>
+}
+
+function PostComposer({ profile, onCreate, compact = false }) {
+  const [text, setText] = useState('')
+  const [media, setMedia] = useState(null)
+  const textareaRef = useRef(null)
+  const imageRef = useRef(null)
+  const videoRef = useRef(null)
+  const handleFile = (event, kind) => { const file = event.target.files?.[0]; if (file) setMedia({ url: URL.createObjectURL(file), kind, name: file.name }) }
+  const capturePhoto = async () => {
+    try {
+      const photo = await CapacitorCamera.getPhoto({ resultType: CameraResultType.Uri, source: CameraSource.Prompt, quality: 90, allowEditing: false })
+      if (photo.webPath) setMedia({ url: photo.webPath, kind: 'image', name: 'camera-photo' })
+    } catch {
+      imageRef.current?.click()
+    }
+  }
+  const submit = () => { if (!text.trim() && !media) return; onCreate({ type: media?.kind || 'text', caption: text.trim() || 'Sharing a moment with my people.', image: media?.kind === 'image' ? media.url : undefined, video: media?.kind === 'video' ? media.url : undefined }); setText(''); setMedia(null) }
+  return <section className={`composer-card ${compact ? 'compact-composer' : ''}`}><div className="composer-top"><Avatar initials="AO" tone="gold" size="md" /><button className="composer-prompt" onClick={() => textareaRef.current?.focus()}>What's on your mind, {profile.name.split(' ')[0]}?</button></div>{(text || media) && <div className="composer-preview">{media?.kind === 'image' && <img src={media.url} alt="Selected upload preview" />}{media?.kind === 'video' && <video src={media.url} controls />}{text && <p>{text}</p>}</div>}<textarea ref={textareaRef} value={text} onChange={(event) => setText(event.target.value)} placeholder="Share something worth remembering..." rows={compact ? 2 : 3} /><div className="composer-footer"><div className="composer-tools"><button onClick={() => textareaRef.current?.focus()}><Pencil size={16} /> Write</button><button onClick={() => videoRef.current?.click()}><Video size={16} /> Video</button><button onClick={() => imageRef.current?.click()}><ImagePlus size={16} /> Photo</button><button onClick={capturePhoto}><CameraIcon size={16} /> Camera</button><input className="visually-hidden" ref={imageRef} type="file" accept="image/*" onChange={(event) => handleFile(event, 'image')} /><input className="visually-hidden" ref={videoRef} type="file" accept="video/*" onChange={(event) => handleFile(event, 'video')} /></div><div className="composer-publish"><span><Globe2 size={14} /> Public</span><button className="primary-button small-button" onClick={submit}>Post <Send size={14} /></button></div></div></section>
+}
+
+function PostCard({ post, updatePost }) {
+  const [reactionOpen, setReactionOpen] = useState(false)
+  const [comment, setComment] = useState('')
+  const [showComments, setShowComments] = useState(false)
+  const chooseReaction = (reaction) => { updatePost(post.id, (current) => ({ ...current, reaction: current.reaction === reaction.id ? null : reaction.id, reactions: current.reaction === reaction.id ? Math.max(0, current.reactions - 1) : current.reactions + (current.reaction ? 0 : 1) })); setReactionOpen(false) }
+  const addComment = () => { if (!comment.trim()) return; updatePost(post.id, (current) => ({ ...current, comments: current.comments + 1, commentsList: [...current.commentsList, { id: `c-${Date.now()}`, name: 'Amina O.', initials: 'AO', text: comment.trim() }] })); setComment('') }
+  const selected = reactions.find((item) => item.id === post.reaction)
+  const SelectedIcon = selected?.icon
+  const sharePost = () => { if (navigator.clipboard?.writeText) navigator.clipboard.writeText(window.location.href).catch(() => {}) }
+  return <article className="post-card"><div className="post-head"><Avatar initials={post.initials} tone={post.tone} size="md" /><div className="post-author"><strong>{post.author}</strong><span>{post.handle} · {post.time} · <Globe2 size={12} /></span></div><button className="icon-button post-options"><MoreHorizontal size={19} /></button></div><p className="post-caption">{post.caption}</p>{post.type === 'image' && post.image && <img className="post-image" src={post.image} alt="Shared post" />}{post.type === 'video' && post.video && <video className="post-image" src={post.video} controls />}{post.type === 'text' && <div className="text-post-art"><span>{post.caption.slice(0, 1)}</span></div>}<div className="post-metrics"><span>{SelectedIcon ? <SelectedIcon size={14} /> : <span className="metric-reactions"><Heart size={12} fill="currentColor" /> <Flame size={12} fill="currentColor" /></span>} {post.reactions}</span><span>{post.comments} comments · {post.shares} shares</span></div><div className="post-actions"><div className="reaction-wrap"><button className={`post-action ${post.reaction ? 'selected' : ''}`} onClick={() => chooseReaction(post.reaction ? { id: post.reaction } : { id: 'like' })}>{SelectedIcon ? <SelectedIcon size={17} /> : <Heart size={17} />}<span>{selected?.label || 'Like'}</span></button><button className="reaction-trigger" onClick={() => setReactionOpen((value) => !value)}><ChevronDown size={13} /></button>{reactionOpen && <div className="reaction-popover">{reactions.map(({ id, label, icon: Icon, tone }) => <button key={id} className={`reaction-option ${tone}`} onClick={() => chooseReaction({ id })}><Icon size={18} /><span>{label}</span></button>)}</div>}</div><button className="post-action" onClick={() => setShowComments((value) => !value)}><MessageCircle size={17} /><span>Comment</span></button><button className="post-action" onClick={sharePost}><Share2 size={17} /><span>Share</span></button></div>{showComments && <div className="comments-area">{post.commentsList.map((item) => <div className="comment" key={item.id}><Avatar initials={item.initials} tone="mint" size="sm" /><div><strong>{item.name}</strong><p>{item.text}</p></div></div>)}<div className="comment-form"><Avatar initials="AO" tone="gold" size="sm" /><input value={comment} onChange={(event) => setComment(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && addComment()} placeholder="Write a comment..." /><button onClick={addComment}><Send size={15} /></button></div></div>}</article>
+}
+
+function QuickPulse() {
+  return <section className="rail-card pulse-card"><div className="rail-card-heading"><span>Twikky pulse</span><Activity size={16} /></div><h3>Small circles. <em>Big energy.</em></h3><p>Keep up with the people and ideas making your feed feel like home.</p><div className="pulse-stats"><div><strong>2.4k</strong><span>people active</span></div><div><strong>186</strong><span>new posts</span></div></div></section>
+}
+
+function SuggestedPeople() {
+  return <section className="rail-card"><div className="rail-card-heading"><span>People you may know</span><button className="subtle-button">See all</button></div>{seedFriends.slice(0, 3).map((person) => <div className="suggested-person" key={person.id}><Avatar initials={person.initials} tone={person.tone} size="md" /><div><strong>{person.name}</strong><span>{person.mutual}</span></div><button className="mini-icon-button"><UserPlus size={15} /></button></div>)}</section>
+}
+
+function Avatar({ initials, tone = 'gold', size = 'md' }) { return <div className={`avatar avatar-${size} avatar-${tone}`}>{initials}</div> }
+
+function FriendsView({ friends, setFriends }) {
+  const toggleFriend = (id) => setFriends((current) => current.map((person) => person.id === id ? { ...person, connected: !person.connected } : person))
+  return <div className="single-column"><div className="view-intro"><div><p className="eyebrow">Your people</p><h2>Friends, close by.</h2><p className="muted">Keep the circle moving with familiar faces and new connections.</p></div><button className="primary-button"><UserPlus size={17} /> Find people</button></div><div className="stat-strip"><div><strong>{friends.filter((friend) => friend.connected).length + 126}</strong><span>Friends</span></div><div><strong>3</strong><span>Requests</span></div><div><strong>18</strong><span>Suggestions</span></div></div><section className="friends-panel"><div className="panel-tabs"><button className="active">All friends</button><button>Requests <span>3</span></button><button>Suggestions</button></div><div className="friend-grid">{friends.map((person) => <div className="friend-card" key={person.id}><div className={`friend-cover cover-${person.tone}`} /><Avatar initials={person.initials} tone={person.tone} size="xl" /><div className="friend-info"><strong>{person.name}</strong><span>{person.handle}</span><small>{person.mutual}</small><button className={person.connected ? 'outline-button small-button' : 'primary-button small-button'} onClick={() => toggleFriend(person.id)}>{person.connected ? 'Friends' : 'Add friend'}</button></div></div>)}</div></section></div>
+}
+
+function MessagesView({ profile }) {
+  const [active, setActive] = useState('Lerato Mbeki')
+  const [message, setMessage] = useState('')
+  const [threads, setThreads] = useState([{ name: 'Lerato Mbeki', initials: 'LM', tone: 'rose', preview: 'That sounds perfect.', time: '2m', messages: [{ from: 'them', text: 'Hey! Are we still on for Saturday?', time: '10:42' }, { from: 'me', text: 'Absolutely. I found a quiet spot near the park.', time: '10:44' }, { from: 'them', text: 'That sounds perfect.', time: '10:45' }] }, { name: 'David Kimani', initials: 'DK', tone: 'ocean', preview: 'Sending you that link now.', time: '1h', messages: [{ from: 'them', text: 'Sending you that link now.', time: '09:38' }] }])
+  const current = threads.find((thread) => thread.name === active) || threads[0]
+  const send = () => { if (!message.trim()) return; setThreads((all) => all.map((thread) => thread.name === active ? { ...thread, messages: [...thread.messages, { from: 'me', text: message.trim(), time: 'now' }], preview: message.trim() } : thread)); setMessage('') }
+  return <div className="messages-layout"><section className="thread-list"><div className="messages-head"><div><p className="eyebrow">Private conversations</p><h2>Messages</h2></div><button className="icon-button"><Pencil size={17} /></button></div><div className="message-search"><Search size={15} /><input placeholder="Search messages" /></div>{threads.map((thread) => <button className={`thread-item ${thread.name === active ? 'active' : ''}`} key={thread.name} onClick={() => setActive(thread.name)}><Avatar initials={thread.initials} tone={thread.tone} size="md" /><span><strong>{thread.name}</strong><small>{thread.preview}</small></span><time>{thread.time}</time></button>)}</section><section className="conversation"><div className="conversation-head"><Avatar initials={current.initials} tone={current.tone} size="md" /><div><strong>{current.name}</strong><span>Active recently</span></div><button className="icon-button"><MoreHorizontal size={18} /></button></div><div className="message-stream"><div className="day-divider">Today</div>{current.messages.map((item, index) => <div className={`bubble-row ${item.from}`} key={`${item.text}-${index}`}><div className="message-bubble">{item.text}<small>{item.time}</small></div></div>)}</div><div className="message-compose"><button className="icon-button"><Plus size={18} /></button><input value={message} onChange={(event) => setMessage(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && send()} placeholder={`Message ${current.name.split(' ')[0]}...`} /><button className="primary-button send-button" onClick={send}><Send size={15} /></button></div></section></div>
+}
+
+function AlertsView({ navigate }) {
+  const alerts = [{ icon: Heart, tone: 'rose', title: 'Nia Williams reacted Love to your post', time: '12 min ago' }, { icon: UserPlus, tone: 'gold', title: 'Chidi Okoro sent you a friend request', time: '1 hr ago' }, { icon: MessageCircle, tone: 'mint', title: 'Lerato mentioned you in a comment', time: '3 hrs ago' }, { icon: Gift, tone: 'violet', title: 'Your referral circle is growing', time: 'Yesterday' }]
+  return <div className="single-column narrow-column"><div className="view-intro"><div><p className="eyebrow">Stay close</p><h2>Alerts</h2><p className="muted">The moments that need your attention, all in one place.</p></div><button className="subtle-button">Mark all read</button></div><div className="alerts-card">{alerts.map(({ icon: Icon, tone, title, time }, index) => <button className={`alert-row ${index < 2 ? 'unread' : ''}`} key={title} onClick={() => index === 1 && navigate('friends')}><span className={`alert-icon ${tone}`}><Icon size={18} /></span><span><strong>{title}</strong><small>{time}</small></span>{index < 2 && <i />}</button>)}</div><section className="announcement-banner"><Gift size={20} /><div><strong>The first 200 people get an invite link</strong><p>Earn $0.50 per invite once the friend stays active for 2 weeks.</p></div></section></div>
+}
+
+function ReelsView({ posts, updatePost, createPost, profile }) {
+  const [tab, setTab] = useState('Following')
+  const videoPosts = posts.filter((post) => post.type === 'video' || post.type === 'image')
+  return <div className="reels-page"><div className="reels-head"><div><p className="eyebrow">Vertical stories, your way</p><h2>Reels</h2></div><div className="reels-tabs">{['Following', 'Trending'].map((item) => <button className={tab === item ? 'active' : ''} key={item} onClick={() => setTab(item)}>{item}</button>)}</div></div><ReelComposer profile={profile} onCreate={createPost} /><div className="reel-grid">{videoPosts.map((post) => <ReelCard key={post.id} post={post} updatePost={updatePost} />)}</div><div className="monetization-footer"><Sparkles size={16} /> Monetization is coming soon · Keep creating, keep connecting.</div></div>
+}
+
+function ReelComposer({ profile, onCreate }) {
+  const [caption, setCaption] = useState('')
+  const [media, setMedia] = useState(null)
+  const input = useRef(null)
+  const submit = () => { if (!media && !caption.trim()) return; onCreate({ type: 'video', caption: caption.trim() || 'A little moment from today.', video: media?.url, image: !media ? asset('/assets/friends.jpg') : undefined }); setCaption(''); setMedia(null) }
+  return <section className="reel-creator"><div className="reel-creator-head"><div><p className="eyebrow">Create a reel</p><h3>Show your people a moment.</h3></div><button className="record-button"><span /> Record</button></div><div className="reel-create-body">{media ? <video className="reel-preview" src={media.url} controls /> : <button className="upload-dropzone" onClick={() => input.current?.click()}><Video size={25} /><strong>Upload a video</strong><span>Portrait works best · MP4, MOV</span></button>}<div className="reel-fields"><label className="field"><span>Caption</span><textarea value={caption} onChange={(event) => setCaption(event.target.value)} placeholder="Add a caption..." rows="3" /></label><label className="field"><span>Hashtag</span><input placeholder="#twikkytoday" /></label><div className="reel-audience"><Globe2 size={15} /> Public <ChevronDown size={14} /></div><button className="primary-button full-width" onClick={submit}>Post Reel <Send size={15} /></button></div></div><input className="visually-hidden" ref={input} type="file" accept="video/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) setMedia({ url: URL.createObjectURL(file) }) }} /></section>
+}
+
+function ReelCard({ post, updatePost }) {
+  return <article className="reel-card"><div className="reel-media">{post.video ? <video src={post.video} controls /> : <img src={post.image || asset('/assets/friends.jpg')} alt="Reel cover" />}<span className="public-pill"><Globe2 size={12} /> Public</span><button className="play-button"><Play size={19} fill="currentColor" /></button><div className="reel-overlay"><div><div className="reel-creator-line"><Avatar initials={post.initials} tone={post.tone} size="sm" /><strong>{post.handle}</strong><button className="follow-button">Follow</button></div><p>{post.caption}</p></div><div className="reel-actions"><button onClick={() => updatePost(post.id, (current) => ({ ...current, reactions: current.reactions + 1, reaction: 'like' }))}><Heart size={22} fill={post.reaction ? 'currentColor' : 'none'} /><span>{post.reactions}</span></button><button><MessageCircle size={22} /><span>{post.comments}</span></button><button><Share2 size={22} /><span>Share</span></button><button><Ellipsis size={22} /></button></div></div></div></article>
+}
+
+function ProfileView({ profile, setProfile, posts }) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(profile)
+  const save = () => { setProfile(draft); setEditing(false) }
+  return <div className="profile-page"><section className="profile-hero"><div className="profile-cover"><div className="profile-glow" /></div><div className="profile-hero-content"><Avatar initials="AO" tone="gold" size="xxl" /><div className="profile-summary"><p className="eyebrow">Your Twikky profile</p><h2>{profile.name}</h2><span>{profile.handle} · Lagos, Nigeria</span><p>{profile.bio}</p></div><button className="outline-button" onClick={() => { setDraft(profile); setEditing(true) }}><Pencil size={16} /> Edit profile</button></div><div className="profile-tabs"><button className="active">Posts <span>{posts.filter((post) => post.author === profile.name).length}</span></button><button>About</button><button>Friends <span>128</span></button></div></section>{editing && <div className="edit-profile-card"><div className="card-heading"><span>Edit profile</span><button className="icon-button" onClick={() => setEditing(false)}><X size={17} /></button></div><Field label="Name" value={draft.name} onChange={(value) => setDraft({ ...draft, name: value })} /><Field label="Handle" value={draft.handle} onChange={(value) => setDraft({ ...draft, handle: value })} /><label className="field"><span>Bio</span><textarea value={draft.bio} onChange={(event) => setDraft({ ...draft, bio: event.target.value })} rows="3" /></label><button className="primary-button" onClick={save}>Save changes</button></div>}<div className="profile-stats"><div><strong>128</strong><span>Friends</span></div><div><strong>42</strong><span>Posts</span></div><div><strong>1.2k</strong><span>Reactions</span></div></div></div>
+}
+
+function UtilityView({ view, navigate }) {
+  const content = {
+    groups: { eyebrow: 'Find your people', title: 'Groups with a pulse.', copy: 'Gather around shared interests, neighbourhoods and the tiny obsessions that make a community feel alive.', icon: Users, cards: ['Lagos Creatives', 'Sunday Run Club', 'Food & Stories'] },
+    pages: { eyebrow: 'Follow what moves you', title: 'Pages worth a follow.', copy: 'A home for communities, creators and small brands building something thoughtful.', icon: LayoutGrid, cards: ['Twikky Studio', 'The Local Table', 'Everyday Lagos'] },
+    events: { eyebrow: 'Make a plan', title: 'Events on your radar.', copy: 'See what is happening around your circle and save the moments you want to remember.', icon: Activity, cards: ['Saturday park walk', 'Open mic night', 'Creator coffee'] },
+    saved: { eyebrow: 'Keep the good stuff', title: 'Saved posts.', copy: 'Your private shelf for ideas, stories and posts you want to come back to.', icon: Bookmark, cards: ['Three ways to make space', 'A slow Saturday', 'How to start a group'] },
+    settings: { eyebrow: 'Make it yours', title: 'Settings.', copy: 'Control your account, notifications, privacy and the way Twikky feels on your devices.', icon: Settings, cards: ['Account preferences', 'Notifications', 'Privacy & safety'] },
+    professional: { eyebrow: 'Build your signal', title: 'Professional mode.', copy: 'See the tools that will help you understand your audience and share with intention. Monetization is coming soon.', icon: BriefcaseBusiness, cards: ['Creator insights', 'Audience growth', 'Content tools'] }
+  }[view]
+  const Icon = content.icon
+  return <div className="utility-page"><section className="utility-hero"><div className="utility-icon"><Icon size={27} /></div><p className="eyebrow">{content.eyebrow}</p><h2>{content.title}</h2><p>{content.copy}</p>{view === 'settings' && <button className="outline-button" onClick={() => navigate('profile')}><ShieldCheck size={16} /> Review profile</button>}</section><div className="utility-cards">{content.cards.map((card, index) => <article className="utility-card" key={card}><span>0{index + 1}</span><div><strong>{card}</strong><p>{view === 'settings' ? 'Ready to configure when your account backend is connected.' : 'A thoughtfully designed space for your next conversation.'}</p></div><ChevronRight size={17} /></article>)}</div><div className="utility-note"><Sparkles size={17} /><span>These frontend spaces are ready for the next layer of Twikky.</span></div></div>
+}

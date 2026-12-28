@@ -1,0 +1,46 @@
+# Twikky requirements
+
+## Experience
+
+- Twikky is a polished social networking frontend with a black/charcoal/gold visual identity.
+- The website is responsive for desktop and mobile browsers, installable as a PWA, and usable as a real Android application through Capacitor.
+- The product must remain functional with guest access and local preview data while backend work is pending.
+- The word “DEMO” must not appear in user-facing UI.
+
+## Access and onboarding
+
+- Welcome screen with a concise product message, monetisation announcement, referral announcement and Twikky AI coming-soon action.
+- Login fields for email/phone and password, forgot-password link, and create-account action.
+- Registration fields for first name, last name, phone, email, password and optional referral code.
+- Continue as Guest creates or restores a local preview session without requiring credentials.
+
+## Core social surfaces
+
+- Home feed with top navigation, post composer, public audience indicator, photo/image/video support, stories, reaction controls, comments, share and post options.
+- Reactions include Like, Love, Fire, additional reactions and Trophy, with local counts.
+- Dedicated Reels surface with Following/Trending tabs, record/upload affordances, preview, caption, hashtag, audience selector, post action and vertical viewer controls.
+- Mobile bottom navigation includes Home, Friends, Messages, Alerts and Reels.
+- Desktop side navigation includes profile, friends, messages, groups, reels, games, pages, saved, events, birthdays, feeds, Twikky AI, professional mode, settings and logout.
+- Functional local screens for profiles, friends, messaging, groups, pages, events, notifications, saved posts, settings and professional mode.
+
+## Local functionality
+
+- Persist suitable UI state with `localStorage`.
+- Local post creation, comments, reactions, friend interactions, profile editing, messaging and media previews must work without a backend.
+- Local image and video uploads should preview in the relevant composer.
+- Responsive menus must not overlap content or introduce horizontal scrolling.
+
+## Branding and mobile packaging
+
+- Application name: Twikky.
+- Android package ID: `com.twikky.social`.
+- Shared React frontend packaged with Capacitor.
+- PWA manifest, icons, splash-screen assets, black-and-gold status-bar theme and Android back-button handling are included or prepared.
+- Camera/gallery and push-notification integration points are documented and prepared for future native implementation.
+- Android Studio project and signed APK instructions are delivered when the native project can be generated successfully.
+
+## Scope boundary
+
+- No real backend, database, authentication provider, payment flow or referral payout is implemented in this frontend phase.
+- Monetisation and referral copy is announcement-only.
+- Do not claim an APK exists unless an actual Android build succeeds.

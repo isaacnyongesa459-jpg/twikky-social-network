@@ -1,0 +1,17 @@
+{
+  "routes": [
+    { "path": "/", "title": "Twikky" },
+    { "path": "/home", "title": "Home · Twikky" },
+    { "path": "/friends", "title": "Friends · Twikky" },
+    { "path": "/messages", "title": "Messages · Twikky" },
+    { "path": "/alerts", "title": "Alerts · Twikky" },
+    { "path": "/reels", "title": "Reels · Twikky" },
+    { "path": "/profile", "title": "Profile · Twikky" },
+    { "path": "/groups", "title": "Groups · Twikky" },
+    { "path": "/pages", "title": "Pages · Twikky" },
+    { "path": "/events", "title": "Events · Twikky" },
+    { "path": "/saved", "title": "Saved · Twikky" },
+    { "path": "/settings", "title": "Settings · Twikky" },
+    { "path": "/professional", "title": "Professional mode · Twikky" }
+  ]
+}
