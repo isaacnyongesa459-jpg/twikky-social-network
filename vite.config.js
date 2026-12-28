@@ -4,6 +4,9 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
   base: '/twikky-social-network/',
+  server: {
+    allowedHosts: ['3000-ip01duvojgwfglf1itm66-9c1f7bce.us5.manus.computer']
+  },
   plugins: [
     react(),
     VitePWA({

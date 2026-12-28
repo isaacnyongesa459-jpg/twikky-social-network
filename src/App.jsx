@@ -183,7 +183,6 @@ export default function App() {
           {['groups', 'pages', 'events', 'saved', 'settings', 'professional'].includes(view) && <UtilityView view={view} navigate={navigate} />}
         </main>
       </div>
-      <BottomNav view={view} navigate={navigate} />
       {menuOpen && <MenuDrawer view={view} navigate={navigate} onClose={() => setMenuOpen(false)} onLogout={() => { setSession(null); setAuthMode('welcome') }} profile={profile} />}
       {toast && <div className="toast"><Zap size={15} /> {toast}</div>}
     </div>
@@ -290,14 +289,23 @@ function NavItem({ icon: Icon, label, active, onClick, badge }) {
   return <button className={`nav-item ${active ? 'active' : ''}`} onClick={onClick}><Icon size={18} /><span>{label}</span>{badge && <b>{badge}</b>}</button>
 }
 
-function Topbar({ view, onMenu, navigate, profile }) {
-  const titles = { home: 'Home', friends: 'Friends', messages: 'Messages', alerts: 'Alerts', reels: 'Reels', profile: 'Profile', groups: 'Groups', pages: 'Pages', events: 'Events', saved: 'Saved posts', settings: 'Settings', professional: 'Professional mode' }
-  return <header className="topbar"><button className="mobile-menu icon-button" onClick={onMenu}><Menu size={21} /></button><div><p className="eyebrow">{view === 'home' ? 'Your social home' : 'Twikky space'}</p><h1>{titles[view]}</h1></div><div className="topbar-actions"><button className="icon-button search-button" aria-label="Search"><Search size={19} /></button><button className="profile-chip compact" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="sm" /><span>{profile.name.split(' ')[0]}</span></button></div></header>
+function Topbar({ view, onMenu, navigate }) {
+  return <header className="topbar">
+    <div className="app-header-row">
+      <BrandMark />
+      <div className="topbar-actions">
+        <button className="icon-button create-button" onClick={() => navigate('home')} aria-label="Create"><Plus size={20} /></button>
+        <button className="icon-button search-button" aria-label="Search"><Search size={19} /></button>
+        <button className="icon-button mobile-menu" onClick={onMenu} aria-label="Open Menu / Hub"><Menu size={21} /></button>
+      </div>
+    </div>
+    <MainNav view={view} navigate={navigate} />
+  </header>
 }
 
-function BottomNav({ view, navigate }) {
-  const items = [['home', Home], ['friends', Users], ['messages', MessageCircle], ['alerts', Bell], ['reels', Clapperboard]]
-  return <nav className="bottom-nav">{items.map(([id, Icon]) => <button key={id} className={view === id ? 'active' : ''} onClick={() => navigate(id)}><Icon size={19} /><span>{id === 'home' ? 'Home' : id[0].toUpperCase() + id.slice(1)}</span></button>)}</nav>
+function MainNav({ view, navigate }) {
+  const items = [['home', 'Home', Home], ['friends', 'Friends', Users, '3'], ['messages', 'Messenger', MessageCircle, '2'], ['alerts', 'Notifications', Bell, '2'], ['reels', 'Videos', Clapperboard, 'NEW']]
+  return <nav className="main-nav" aria-label="Main navigation">{items.map(([id, label, Icon, badge]) => <button key={id} className={`main-nav-item ${view === id ? 'active' : ''}`} onClick={() => navigate(id)}><span className="main-nav-icon"><Icon size={19} />{badge && <b>{badge}</b>}</span><span>{label}</span></button>)}</nav>
 }
 
 function MenuDrawer({ view, navigate, onClose, onLogout, profile }) {

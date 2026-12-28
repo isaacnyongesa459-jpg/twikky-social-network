@@ -22,7 +22,8 @@
 - Home feed with top navigation, post composer, public audience indicator, photo/image/video support, stories, reaction controls, comments, share and post options.
 - Reactions include Like, Love, Fire, additional reactions and Trophy, with local counts.
 - Dedicated Reels surface with Following/Trending tabs, record/upload affordances, preview, caption, hashtag, audience selector, post action and vertical viewer controls.
-- Mobile bottom navigation includes Home, Friends, Messages, Alerts and Reels.
+- Main navigation is always a five-item top row directly below the app header: Home, Friends, Messenger, Notifications and Videos/Reels, with gold active state and unread badges.
+- The app header is a separate top row with the Twikky logo at left and Create, Search and Hamburger actions at right; the hamburger opens the separate Menu/Hub containing additional features, shortcuts, account options and settings.
 - Desktop side navigation includes profile, friends, messages, groups, reels, games, pages, saved, events, birthdays, feeds, Twikky AI, professional mode, settings and logout.
 - Functional local screens for profiles, friends, messaging, groups, pages, events, notifications, saved posts, settings and professional mode.
 

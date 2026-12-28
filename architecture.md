@@ -4,7 +4,7 @@
 
 Twikky is a frontend-first social networking application with one shared React application used by the browser/PWA and by the Capacitor Android shell. The current data layer is intentionally local: posts, comments, reactions, friends and profile edits are persisted in `localStorage`, while the temporary open-access session stores only a minimal non-credential identity in `sessionStorage`. Login and registration currently accept any values and never send or persist submitted credentials; a future secure authentication service can replace this boundary without changing screen components.
 
-The application uses Vite + React + JavaScript, `lucide-react` for icons, and CSS custom properties for the black-and-gold visual system. View navigation is handled by stable browser paths (`/home`, `/friends`, `/messages`, `/alerts`, `/reels`, `/profile`, `/groups`, `/pages`, `/events`, `/saved`, `/settings`, `/professional`) with a small history adapter in `src/App.jsx`. The browser build is a PWA through `vite-plugin-pwa`; Android wraps the same `dist` output through Capacitor with package ID `com.twikky.social`.
+The application uses Vite + React + JavaScript, `lucide-react` for icons, and CSS custom properties for the black-and-gold visual system. View navigation is handled by stable browser paths (`/home`, `/friends`, `/messages`, `/alerts`, `/reels`, `/profile`, `/groups`, `/pages`, `/events`, `/saved`, `/settings`, `/professional`) with a small history adapter in `src/App.jsx`. The main shell uses a compact app-header row followed by a five-item top navigation row; the hamburger opens the separate Menu/Hub drawer for secondary features and account controls. The browser build is a PWA through `vite-plugin-pwa`; Android wraps the same `dist` output through Capacitor with package ID `com.twikky.social`.
 
 ## Design direction
 
@@ -25,7 +25,7 @@ Near-black (`#080808`) is the default canvas, allowing the gold brand color (`#F
 
 ### Layout Paradigm
 
-A persistent app rail and a content well rather than a centered marketing grid. On mobile the rail collapses into a top bar plus a five-item thumb dock. The feed uses a readable single column, while desktop adds a secondary rail for trends and suggested people without stealing attention from posts.
+A persistent app rail and a content well rather than a centered marketing grid. On mobile the rail collapses into two compact top rows: the app header and the five-item main navigation. Secondary destinations remain in the separate Menu/Hub drawer. The feed uses a readable single column, while desktop adds a secondary rail for trends and suggested people without stealing attention from posts.
 
 ### Signature Elements
 
