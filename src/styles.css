@@ -311,3 +311,15 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   .profile-posts > .post-card { padding-top:12px; }
   .profile-posts > .post-card + .post-card { padding-top:12px; }
 }
+
+/* Messenger inbox: dense divider-only conversation list */
+.messages-page .thread-list { display:flex; flex-direction:column; gap:0; padding:0 0 18px; }
+.messages-page .thread-item { margin:0; border-radius:0; border-bottom:1px solid rgba(43,43,43,.78); padding:11px 17px; transition:background .16s ease; }
+.messages-page .thread-item:last-child { border-bottom:0; }
+.messages-page .thread-item.active,.messages-page .thread-item:hover { background:rgba(255,212,0,.055); }
+.messages-page .thread-item .avatar { width:42px; height:42px; font-size:11px; }
+.messages-page .thread-item .online-dot { border-color:var(--surface); }
+@media (max-width:720px) {
+  .messages-page .thread-item { padding:11px 13px; }
+  .messages-page .thread-list { padding-bottom:10px; }
+}
