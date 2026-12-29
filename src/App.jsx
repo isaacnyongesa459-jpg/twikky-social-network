@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera'
 import {
   Activity, BadgeCheck, Bell, Bookmark, BriefcaseBusiness, CalendarDays, Camera as CameraIcon, ChevronDown, ChevronLeft, ChevronRight,
-  CircleHelp, Clapperboard, Ellipsis, Flame, Gamepad2, Gift, Globe2, Heart, Home, ImagePlus,
+  CircleHelp, Clapperboard, Ellipsis, Eye, EyeOff, Flame, Gamepad2, Gift, Globe2, Heart, Home, ImagePlus,
   Clock3, Inbox, LayoutGrid, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Play, Plus, Search,
   Send, Settings, Share2, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Trophy, UserPlus, Users, Video, X, Zap
 } from 'lucide-react'
@@ -268,47 +268,27 @@ export default function App() {
 }
 
 function AccessScreen({ mode, setMode, onGuest, onLogin }) {
-  const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', referral: '' })
+  const [form, setForm] = useState({ firstName: '', lastName: '', birthday: '2000-01-01', gender: '', genderDetail: '', password: '', remember: false })
+  const [step, setStep] = useState(1)
+  const [showPassword, setShowPassword] = useState(false)
+  const [birthdayInfo, setBirthdayInfo] = useState(false)
+  const [loginEmail, setLoginEmail] = useState('')
+  const [loginPassword, setLoginPassword] = useState('')
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
-  const enterTemporaryAccess = () => onLogin({
-    name: form.name.trim() || 'Amina Okafor',
-    handle: '@' + (form.name.trim() || 'aminaokafor').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24),
-    guest: false,
-    temporary: true
-  })
+  const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim() || 'Amina Okafor'
+  const enterTemporaryAccess = () => onLogin({ name: fullName, handle: '@' + fullName.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24), guest: mode === 'welcome', temporary: true, draft: form })
+  const age = Math.max(0, Math.floor((Date.now() - new Date(`${form.birthday}T00:00:00`).getTime()) / 31557600000))
+  const next = () => setStep((value) => Math.min(6, value + 1))
+  const previous = () => step > 1 ? setStep((value) => value - 1) : setMode('welcome')
 
-  if (mode === 'login' || mode === 'signup') {
-    const signup = mode === 'signup'
-    return (
-      <div className="access-layout">
-        <div className="access-brand-column">
-          <BrandMark large />
-          <div className="access-brand-copy">
-            <p className="eyebrow">Your people, your signal</p>
-            <h1>Stay in the loop.</h1>
-            <p>Share the moments that matter, find the people who make the day brighter and keep your circle close.</p>
-          </div>
-          <div className="access-footnote"><ShieldCheck size={15} /> Local guest access is always available.</div>
-        </div>
-        <div className="access-card-wrap">
-          <form className="access-card" onSubmit={(event) => { event.preventDefault(); enterTemporaryAccess() }}>
-            <button type="button" className="back-link" onClick={() => setMode('welcome')}><ChevronLeft size={16} /> Back</button>
-            <p className="eyebrow">{signup ? 'Create your space' : 'Welcome back'}</p>
-            <h2>{signup ? 'Join Twikky' : 'Log in to Twikky'}</h2>
-            <p className="muted">{signup ? 'A few details and you are ready to share.' : 'Pick up where you left off.'}</p>
-            {signup && <div className="form-row"><Field label="First name" value={form.name} onChange={(value) => update('name', value)} placeholder="Amina" /><Field label="Last name" placeholder="Okafor" /></div>}
-            {signup && <Field label="Phone number" value={form.phone} onChange={(value) => update('phone', value)} placeholder="+234 800 000 0000" />}
-            <Field label="Email or phone" value={form.email} onChange={(value) => update('email', value)} placeholder="you@example.com" />
-            <Field label="Password" type="password" value={form.password} onChange={(value) => update('password', value)} placeholder="Enter any password" />
-            {signup && <Field label="Referral code (optional)" value={form.referral} onChange={(value) => update('referral', value)} placeholder="TWIKKY-FRIEND" />}
-            <button className="primary-button full-width" type="submit">{signup ? 'Sign up' : 'Log in'} <ChevronRight size={17} /></button>
-            {!signup && <button type="button" className="text-button center-button" onClick={enterTemporaryAccess}>Forgot password?</button>}
-            <p className="switch-copy">{signup ? 'Already have an account?' : 'New to Twikky?'} <button type="button" className="inline-link" onClick={() => setMode(signup ? 'login' : 'signup')}>{signup ? 'Log in' : 'Create an account'}</button></p>
-            <button type="button" className="outline-button full-width" onClick={onGuest}>Continue as Guest</button>
-          </form>
-        </div>
-      </div>
-    )
+  if (mode === 'signup') {
+    const titles = ['Get started on Twikky', "What's your name?", "What's your birthday?", "What's your gender?", 'Create a password', "Agree to Twikky's terms and policies"]
+    return <div className="account-flow-screen"><div className="account-flow-card"><div className="account-flow-top"><button type="button" className="account-back" onClick={previous} aria-label="Back"><ChevronLeft size={22} /></button><span className="account-progress">{step} / 6</span><button type="button" className="account-close" onClick={() => setMode('welcome')} aria-label="Exit account creation"><X size={18} /></button></div><div className="account-brand-cluster"><BrandMark /><span /><span /><span /></div><p className="eyebrow">Create your space</p><h1>{titles[step - 1]}</h1>{step === 1 && <><p className="account-subtitle">Join your people, share what matters and find your signal on Twikky.</p><button className="primary-button full-width flow-button" onClick={next}>Get started <ChevronRight size={17} /></button><button className="outline-button full-width flow-button" onClick={onGuest}>Continue as guest</button><button className="text-button center-button" onClick={() => setMode('login')}>Find my account</button></>}{step === 2 && <><p className="account-subtitle">Enter the name you use in real life.</p><div className="form-row"><Field label="First name" value={form.firstName} onChange={(value) => update('firstName', value)} placeholder="Amina" /><Field label="Last name" value={form.lastName} onChange={(value) => update('lastName', value)} placeholder="Okafor" /></div><button className="primary-button full-width flow-button" onClick={next}>Next <ChevronRight size={17} /></button></>}{step === 3 && <><p className="account-subtitle">Choose your date of birth. You can always make this private later.</p><button className="birthday-info-button" onClick={() => setBirthdayInfo((value) => !value)}><CircleHelp size={15} /> Why do I need to provide my birthday?</button>{birthdayInfo && <div className="birthday-info">Your birthday helps us keep Twikky welcoming and show you the right experience. You can control who sees it later.</div>}<label className="birthday-field"><span>Birthday ({age} years old)</span><input type="date" value={form.birthday} onChange={(event) => update('birthday', event.target.value)} /></label><button className="primary-button full-width flow-button" onClick={next}>Next <ChevronRight size={17} /></button><button className="text-button center-button" onClick={() => setMode('login')}>Find my account</button></>}{step === 4 && <><p className="account-subtitle">You can change who sees your gender on your profile later.</p><div className="gender-options">{['Female', 'Male', 'More options'].map((item) => <button type="button" className={`gender-option ${form.gender === item ? 'selected' : ''}`} key={item} onClick={() => update('gender', item)}><span className="radio-dot" />{item}<ChevronRight size={15} /></button>)}</div>{form.gender === 'More options' && <Field label="Tell us more (optional)" value={form.genderDetail} onChange={(value) => update('genderDetail', value)} placeholder="Your gender" />}<button className="primary-button full-width flow-button" onClick={next}>Next <ChevronRight size={17} /></button><button className="text-button center-button" onClick={() => setMode('login')}>Find my account</button></>}{step === 5 && <><p className="account-subtitle">Create a password with at least 6 letters or numbers. It should be something others can't guess.</p><label className="password-field"><span>Password</span><input type={showPassword ? 'text' : 'password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder="Create a password" /><button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></label><label className="remember-check"><input type="checkbox" checked={form.remember} onChange={(event) => update('remember', event.target.checked)} /> <span>Remember login info</span></label><button className="primary-button full-width flow-button" onClick={next}>Next <ChevronRight size={17} /></button></>}{step === 6 && <><p className="account-subtitle">By selecting “I agree”, you accept Twikky's Terms, Privacy Policy and Cookies Policy. This local preview does not connect to a registration server.</p><div className="policy-links"><button>Terms</button><button>Privacy Policy</button><button>Cookies Policy</button></div><button className="primary-button full-width flow-button" onClick={enterTemporaryAccess}>I agree <ChevronRight size={17} /></button><button className="text-button center-button" onClick={() => setMode('login')}>Find my account</button></>}<div className="account-flow-footer"><ShieldCheck size={14} /> Guest access is available at any step.</div></div></div>
+  }
+
+  if (mode === 'login') {
+    const enterLogin = () => onLogin({ name: loginEmail.trim() || 'Amina Okafor', handle: '@' + (loginEmail.trim() || 'aminaokafor').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24), guest: false, temporary: true })
+    return <div className="access-layout"><div className="access-brand-column"><BrandMark large /><div className="access-brand-copy"><p className="eyebrow">Your people, your signal</p><h1>Stay in the loop.</h1><p>Share the moments that matter, find the people who make the day brighter and keep your circle close.</p></div><div className="access-footnote"><ShieldCheck size={15} /> Local guest access is always available.</div></div><div className="access-card-wrap"><form className="access-card" onSubmit={(event) => { event.preventDefault(); enterLogin() }}><button type="button" className="back-link" onClick={() => setMode('welcome')}><ChevronLeft size={16} /> Back</button><p className="eyebrow">Welcome back</p><h2>Log in to Twikky</h2><p className="muted">Pick up where you left off.</p><Field label="Email or phone" value={loginEmail} onChange={setLoginEmail} placeholder="you@example.com" /><Field label="Password" type="password" value={loginPassword} onChange={setLoginPassword} placeholder="Enter any password" /><button className="primary-button full-width" type="submit">Log in <ChevronRight size={17} /></button><button type="button" className="text-button center-button" onClick={enterLogin}>Forgot password?</button><p className="switch-copy">New to Twikky? <button type="button" className="inline-link" onClick={() => setMode('signup')}>Create an account</button></p><button type="button" className="outline-button full-width" onClick={onGuest}>Continue as Guest</button></form></div></div>
   }
 
   return (
