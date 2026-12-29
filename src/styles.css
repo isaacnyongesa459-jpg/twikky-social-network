@@ -299,3 +299,15 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   .account-flow-top { margin-bottom:27px; }
   .account-flow-card h1 { font-size:28px; }
 }
+
+/* Profile feed: continuous Facebook-style post stack */
+.profile-posts > .post-card { width:100%; margin:0; padding:14px 0 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.profile-posts > .post-card + .post-card { border-top:1px solid var(--border); padding-top:14px; }
+.profile-posts > .post-card .post-caption { margin:11px 0 10px; }
+.profile-posts > .post-card .post-metrics { padding:9px 2px 6px; }
+.profile-posts > .post-card .post-actions { padding-bottom:0; }
+.profile-posts > .post-card .comments-area { margin-bottom:0; }
+@media (max-width:720px) {
+  .profile-posts > .post-card { padding-top:12px; }
+  .profile-posts > .post-card + .post-card { padding-top:12px; }
+}
