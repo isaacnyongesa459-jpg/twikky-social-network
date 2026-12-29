@@ -3,8 +3,8 @@ import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capa
 import {
   Activity, BadgeCheck, Bell, Bookmark, BriefcaseBusiness, Camera as CameraIcon, ChevronDown, ChevronLeft, ChevronRight,
   CircleHelp, Clapperboard, Ellipsis, Flame, Gamepad2, Gift, Globe2, Heart, Home, ImagePlus,
-  Inbox, LayoutGrid, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Play, Plus, Search,
-  Send, Settings, Share2, ShieldCheck, Sparkles, Trophy, UserPlus, Users, Video, X, Zap
+  Clock3, Inbox, LayoutGrid, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Play, Plus, Search,
+  Send, Settings, Share2, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Trophy, UserPlus, Users, Video, X, Zap
 } from 'lucide-react'
 
 const avatarPalette = ['sunset', 'mint', 'violet', 'ocean', 'rose', 'amber']
@@ -387,7 +387,19 @@ function MainNav({ view, navigate }) {
 }
 
 function MenuDrawer({ view, navigate, onClose, onLogout, profile }) {
-  return <div className="drawer-backdrop" onClick={onClose}><aside className="menu-drawer" onClick={(event) => event.stopPropagation()}><div className="drawer-head"><BrandMark /><button className="icon-button" onClick={onClose}><X size={20} /></button></div><button className="drawer-profile" onClick={() => navigate('profile')}><Avatar initials="AO" tone="gold" size="lg" /><span><strong>{profile.name}</strong><small>{profile.handle} · Guest space</small></span><ChevronRight size={17} /></button>{menuGroups.map((group) => <div className="drawer-group" key={group.label}><p className="nav-label">{group.label}</p>{group.items.map(([id, label, Icon, description]) => <button key={id} className={`drawer-item ${view === id ? 'active' : ''}`} onClick={() => navigate(id)}><Icon size={17} /><span><strong>{label}</strong><small>{description}</small></span>{id === 'professional' && <em className="drawer-tag">New</em>}</button>)}</div>)}<button className="drawer-item drawer-ai"><Sparkles size={17} /><span><strong>Twikky AI</strong><small>Fresh tools for the way you think and share.</small></span><em>Coming soon</em></button><button className="drawer-item logout-item" onClick={onLogout}><LogOut size={17} />Log out</button></aside></div>
+  const [expanded, setExpanded] = useState(null)
+  const shortcuts = [
+    ['messages', 'Messages', MessageCircle], ['groups', 'Groups', Users],
+    ['marketplace', 'Marketplace', ShoppingBag], ['friends', 'Friends', UserPlus],
+    ['reels', 'Reels', Clapperboard], ['ai', 'Twikky AI', Sparkles],
+    ['pages', 'Pages', LayoutGrid], ['saved', 'Saved', Bookmark],
+    ['memories', 'Memories', Clock3], ['birthdays', 'Birthdays', Gift],
+    ['events', 'Events', Activity], ['feeds', 'Feeds', Inbox],
+    ['professional', 'Professional mode', BriefcaseBusiness], ['suggest', 'Suggest edits', Pencil]
+  ]
+  const sections = { settings: ['Account preferences', 'Privacy & safety', 'Notifications'], help: ['Help Centre', 'Report a problem', 'Community guidelines'] }
+  const go = (id) => { const destination = ['messages', 'groups', 'friends', 'reels', 'pages', 'saved', 'events', 'professional'].includes(id) ? id : id === 'ai' ? 'professional' : id === 'feeds' ? 'home' : 'home'; navigate(destination) }
+  return <div className="drawer-backdrop" onClick={onClose}><aside className="menu-drawer menu-hub" onClick={(event) => event.stopPropagation()}><div className="menu-hub-head"><button className="menu-back-button" onClick={onClose}><ChevronLeft size={21} /> <strong>Menu</strong></button><div className="menu-head-actions"><button className="icon-button" aria-label="Reorder menu"><SlidersHorizontal size={18} /></button><button className="icon-button" aria-label="Search menu"><Search size={18} /></button></div></div><button className="menu-account-card" onClick={() => navigate('profile')}><Avatar initials={profileInitials(profile)} tone="gold" size="lg" /><span><strong>{profile.name}</strong><small>View your profile</small></span><ChevronDown size={18} /></button><button className="menu-switch-card"><span><Users size={17} /> Switch account</span><ChevronDown size={17} /></button><button className="menu-invite-card"><span className="menu-invite-icon"><Heart size={16} fill="currentColor" /></span><span><strong>Invite friends</strong><small>Grow your Twikky circle</small></span><ChevronRight size={16} /></button><div className="menu-shortcut-grid">{shortcuts.map(([id, label, Icon]) => <button key={id} className={`menu-shortcut ${view === id ? 'active' : ''}`} onClick={() => go(id)}><Icon size={20} /><strong>{label}</strong></button>)}</div><div className="menu-lower-list"><button className="menu-accordion" onClick={() => setExpanded(expanded === 'settings' ? null : 'settings')}><span><Settings size={18} /> Settings &amp; privacy</span>{expanded === 'settings' ? <ChevronDown size={17} /> : <ChevronRight size={17} />}</button>{expanded === 'settings' && <div className="menu-sub-links">{sections.settings.map((item) => <button key={item}>{item}</button>)}</div>}<button className="menu-accordion" onClick={() => setExpanded(expanded === 'help' ? null : 'help')}><span><CircleHelp size={18} /> Help &amp; support</span>{expanded === 'help' ? <ChevronDown size={17} /> : <ChevronRight size={17} />}</button>{expanded === 'help' && <div className="menu-sub-links">{sections.help.map((item) => <button key={item}>{item}</button>)}</div>}<button className="menu-action-row"><UserPlus size={18} /> Add account</button><button className="menu-action-row menu-logout" onClick={onLogout}><LogOut size={18} /> Log out</button></div></aside></div>
 }
 
 function HomeView({ posts, updatePost, createPost, profile, navigate }) {
