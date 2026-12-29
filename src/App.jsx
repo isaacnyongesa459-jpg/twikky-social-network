@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Camera as CapacitorCamera, CameraResultType, CameraSource } from '@capacitor/camera'
 import {
-  Activity, BadgeCheck, Bell, Bookmark, BriefcaseBusiness, CalendarDays, Camera as CameraIcon, ChevronDown, ChevronLeft, ChevronRight,
+  Activity, BadgeCheck, Bell, Bookmark, BriefcaseBusiness, CalendarDays, Camera as CameraIcon, Check, ChevronDown, ChevronLeft, ChevronRight,
   CircleHelp, Clapperboard, Ellipsis, Eye, EyeOff, Flame, Gamepad2, Gift, Globe2, Heart, Home, ImagePlus,
   Clock3, Inbox, LayoutGrid, LogOut, Menu, MessageCircle, MoreHorizontal, Pencil, Play, Plus, Search,
   Send, Settings, Share2, ShieldCheck, ShoppingBag, SlidersHorizontal, Sparkles, Trophy, UserPlus, Users, Video, X, Zap
@@ -255,14 +255,14 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${view === 'messages' ? 'is-messages' : ''}`}>
       <Sidebar view={view} navigate={navigate} onMenu={() => setMenuOpen(true)} profile={profile} />
       <div className="app-main">
         <Topbar view={view} onMenu={() => setMenuOpen(true)} navigate={navigate} profile={profile} />
         <main className="page-wrap">
           {view === 'home' && <HomeView posts={posts} updatePost={updatePost} createPost={createPost} profile={profile} navigate={navigate} />}
           {view === 'friends' && <FriendsView friends={friends} setFriends={setFriends} navigate={navigate} />}
-          {view === 'messages' && <MessagesView profile={profile} />}
+          {view === 'messages' && <MessagesView profile={profile} navigate={navigate} />}
           {view === 'alerts' && <AlertsView navigate={navigate} />}
           {view === 'reels' && <ReelsView posts={posts} updatePost={updatePost} createPost={createPost} profile={profile} />}
           {view === 'search' && <SearchView navigate={navigate} />}
@@ -460,22 +460,60 @@ function FriendsView({ friends, setFriends, navigate }) {
   return <div className="friends-page single-column"><div className="friends-page-header"><button className="friends-back" onClick={() => navigate('home')} aria-label="Back"><ChevronLeft size={23} /></button><h1>Friends</h1><button className="icon-button" onClick={() => navigate('search')} aria-label="Search friends"><Search size={19} /></button></div><div className="friends-filter-row"><button className="friends-filter active"><i /> 20 active</button><button className="friends-filter">Friend requests <b>3</b></button><button className="friends-filter">Your friends</button></div><section className="friends-activity"><span className="activity-avatars"><Avatar initials="BL" tone="rose" size="sm" /><Avatar initials="PM" tone="ocean" size="sm" /></span><p><strong>Bokha Lefika, Protas Matyas</strong> and 5 others accepted your friend requests.</p></section><section className="people-suggestions"><h2>People you may know</h2><div className="people-list">{suggestions.map((person) => <article className="person-row" key={person.id}><span className="person-avatar"><Avatar initials={person.initials} tone={person.tone} size="xl" />{person.status === 'Online' && <i className="online-dot" />}</span><div className="person-row-body"><strong>{person.name}</strong><small>{person.mutual || '1 mutual friend'}</small><div className="person-row-actions"><button className={person.connected ? 'friends-state-button' : 'add-friend-button'} onClick={() => toggleFriend(person.id)}>{person.connected ? 'Friends' : 'Add friend'}</button><button className="remove-friend-button" onClick={() => removeSuggestion(person.id)}>Remove</button></div></div></article>)}</div></section></div>
 }
 
-function MessagesView() {
-  const [active, setActive] = useState('Lerato Mbeki')
+const messageInboxRows = [
+  { name: 'Alpha Elias', initials: 'AE', tone: 'ocean', preview: '📢 IMPORTANT ANNOUNCEMENT REGAR...', outgoing: true, time: '2m', delivery: 'read' },
+  { name: 'Bốfëlö Ĺáśt Matt', initials: 'BM', tone: 'rose', preview: '📢 IMPORTANT ANNOUNCEMENT REGAR...', outgoing: true, time: '8m', delivery: 'read' },
+  { kind: 'friend-request', name: 'ìtz Delow', initials: 'ìD', tone: 'violet' },
+  { name: 'Misango Shanzu', initials: 'MS', tone: 'mint', preview: 'sem 2', outgoing: true, time: '1h', delivery: 'delivered' },
+  { name: 'Kyng Lulei', initials: 'KL', tone: 'amber', preview: 'yeah', outgoing: true, time: '21m', delivery: 'read' },
+  { name: 'Domie Tiss', initials: 'DT', tone: 'gold', preview: 'Ok', time: '3h' },
+  { name: 'Suzee Asna', initials: 'SA', tone: 'rose', preview: 'itakuwa aje have you talked to your sis?', outgoing: true, time: '5h', delivery: 'read' },
+  { name: 'Khush Khush', initials: 'KK', tone: 'violet', preview: 'ni cll ss niko kwa nyumba ss', time: '6h', unread: 1 },
+  { name: 'Cashmere Norvaland', initials: 'CN', tone: 'ocean', preview: 'Okay', time: 'Yesterday' },
+  { name: 'Declan Thabang', initials: 'DT', tone: 'mint', preview: '📢 IMPORTANT ANNOUNCEMENT REG...', outgoing: true, time: 'Yesterday', online: true, delivery: 'read' }
+]
+
+const messageNotes = [
+  { name: 'Khush', initials: 'KK', tone: 'violet', note: 'Ata nsha mueka ...' },
+  { name: 'Evah', initials: 'EV', tone: 'rose' },
+  { name: 'Daisy', initials: 'DA', tone: 'amber', note: 'Good morning!' },
+  { name: 'Ann', initials: 'AN', tone: 'ocean' },
+  { name: 'Letsema', initials: 'LE', tone: 'mint' }
+]
+
+function MessagesView({ profile, navigate }) {
   const [query, setQuery] = useState('')
-  const [threadOpen, setThreadOpen] = useState(false)
-  const current = seedThreads.find((thread) => thread.name === active) || seedThreads[0]
-  const filteredThreads = seedThreads.filter((thread) => !query.trim() || `${thread.name} ${thread.preview}`.toLowerCase().includes(query.toLowerCase()))
-  const openThread = (name) => { setActive(name); setThreadOpen(true) }
-  const notes = seedThreads.filter((thread) => thread.online).slice(0, 6)
-  return <div className={`messages-page ${threadOpen ? 'thread-is-open' : ''}`}>
-    <section className="messages-inbox">
-      <div className="messages-head messages-inbox-head"><div><p className="eyebrow">Private conversations</p><h2><button className="messages-back-mobile" onClick={() => setThreadOpen(false)} aria-label="Back to messages"><ChevronLeft size={18} /> Messages</button><span className="messages-title">Messages</span> <small className="seeded-label">20 sample threads</small></h2></div><div className="messages-quick-actions"><button className="icon-button" aria-label="Message settings"><Settings size={17} /></button><button className="icon-button" aria-label="New message"><Pencil size={17} /></button><button className="icon-button" aria-label="Search messages"><Search size={17} /></button></div></div>
-      <div className="message-notes"><div className="note-contact note-own"><span className="note-avatar"><Plus size={15} /></span><small>Share a note...</small></div>{notes.map((thread) => <button className="note-contact" key={thread.name} onClick={() => openThread(thread.name)}><span className="note-avatar"><Avatar initials={thread.initials} tone={thread.tone} size="md" /><i className="online-dot" /></span><small>{thread.name.split(' ')[0]}</small></button>)}</div>
-      <div className="message-search"><Search size={15} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search messages" /></div>
-      <div className="thread-list">{filteredThreads.map((thread) => <button className={`thread-item ${thread.name === active ? 'active' : ''}`} key={thread.name} onClick={() => openThread(thread.name)}><span className="thread-avatar"><Avatar initials={thread.initials} tone={thread.tone} size="md" />{thread.online && <i className="online-dot" />}</span><span><strong>{thread.name}{thread.group && <small className="group-pill">GROUP</small>}</strong><small className={thread.unread > 0 ? 'thread-unread' : ''}>{thread.messages.at(-1)?.from === 'me' ? 'You: ' : ''}{thread.preview}</small></span><time>{thread.time}{thread.unread > 0 ? <b>{thread.unread}</b> : <span className="delivered-mark">✓✓</span>}</time></button>)}</div>
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [noteComposerOpen, setNoteComposerOpen] = useState(false)
+  const [messageComposerOpen, setMessageComposerOpen] = useState(false)
+  const [noteText, setNoteText] = useState('')
+  const [newMessageTo, setNewMessageTo] = useState('')
+  const [requestDismissed, setRequestDismissed] = useState(false)
+  const [selected, setSelected] = useState(null)
+  const rows = messageInboxRows.filter((row) => !query.trim() || `${row.name} ${row.preview || ''}`.toLowerCase().includes(query.toLowerCase()))
+  const showNote = () => { if (noteText.trim()) setNoteComposerOpen(false) }
+  return <div className="messages-page">
+    <header className="messages-screen-header">
+      <button className="messages-back" onClick={() => navigate('home')} aria-label="Back"><ChevronLeft size={24} /></button>
+      <h1>Messages</h1>
+      <div className="messages-header-actions">
+        <button className="icon-button" onClick={() => navigate('settings')} aria-label="Message settings"><Settings size={20} /></button>
+        <button className={`icon-button ${searchOpen ? 'is-active' : ''}`} onClick={() => { setSearchOpen((open) => !open); setQuery('') }} aria-label="Search messages"><Search size={20} /></button>
+      </div>
+    </header>
+    {searchOpen && <label className="messages-search-field"><Search size={17} /><input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search messages" /><button onClick={() => { setQuery(''); setSearchOpen(false) }} aria-label="Close search"><X size={17} /></button></label>}
+    <div className="message-notes" aria-label="Notes and active friends">
+      <button className="note-contact note-own" onClick={() => setNoteComposerOpen(true)}><span className="note-avatar"><Avatar initials={profileInitials(profile)} tone="gold" size="lg" /><i className="note-prompt-badge">Share a note...</i></span><small>Your note</small></button>
+      {messageNotes.map((person) => <button className="note-contact" key={person.name} onClick={() => setSelected(person.name)}><span className="note-avatar">{person.note && <i className="friend-note-bubble">{person.note}<b /></i>}<Avatar initials={person.initials} tone={person.tone} size="lg" /><i className="online-dot" /></span><small>{person.name}</small></button>)}
+    </div>
+    <section className="message-conversation-list" aria-label="Conversations">
+      {rows.map((row) => row.kind === 'friend-request' ? (!requestDismissed && <article className="message-friend-request" key={row.name}><Avatar initials={row.initials} tone={row.tone} size="xl" /><div className="message-row-copy"><small>New Twikky friend</small><strong>{row.name}</strong></div><button className="request-dismiss" onClick={() => setRequestDismissed(true)} aria-label="Dismiss friend notification"><X size={16} /></button></article>) : <button className={`message-row ${row.unread ? 'is-unread' : ''} ${selected === row.name ? 'is-selected' : ''}`} key={row.name} onClick={() => setSelected(row.name)}><span className="message-row-avatar"><Avatar initials={row.initials} tone={row.tone} size="xl" />{row.online && <i className="online-dot" />}{row.unread > 0 && <b className="message-unread-badge">{row.unread}</b>}</span><span className="message-row-copy"><strong>{row.name}</strong><span className="message-preview">{row.outgoing && 'You: '}{row.preview}</span></span><span className="message-row-meta"><time>{row.time}</time>{row.delivery && <span className={`delivery-status ${row.delivery}`} aria-label={row.delivery === 'read' ? 'Read' : 'Delivered'}><Check size={13} /></span>}</span></button>)}
+      {rows.length === 0 && <p className="messages-empty-state">No conversations match “{query}”.</p>}
     </section>
-    <section className="conversation"><div className="conversation-head"><button className="conversation-back" onClick={() => setThreadOpen(false)} aria-label="Back to messages"><ChevronLeft size={19} /> Messages</button><span className="thread-avatar"><Avatar initials={current.initials} tone={current.tone} size="md" />{current.online && <i className="online-dot" />}</span><div><strong>{current.name}</strong><span>{current.status}</span></div><button className="icon-button" aria-label="Conversation options"><MoreHorizontal size={18} /></button></div><div className="message-stream"><div className="day-divider">Today · messages only</div>{current.messages.map((item, index) => <div className={`bubble-row ${item.from}`} key={`${item.text}-${index}`}><div className="message-bubble">{item.text}<small>{item.time}{item.state && ` · ${item.state}`}</small></div></div>)}</div><div className="message-readonly-footer"><ShieldCheck size={15} /><span>Viewing messages only — replies are disabled for now.</span></div></section>
+    {selected && <div className="message-selection-toast" role="status">Selected {selected}<button onClick={() => setSelected(null)} aria-label="Clear selection"><X size={14} /></button></div>}
+    <button className="new-message-fab" onClick={() => setMessageComposerOpen(true)} aria-label="Start a new message"><Plus size={25} /></button>
+    {noteComposerOpen && <div className="messages-modal-backdrop" onClick={() => setNoteComposerOpen(false)}><section className="messages-compose-modal" onClick={(event) => event.stopPropagation()}><div className="messages-modal-head"><h2>Share a note</h2><button className="icon-button" onClick={() => setNoteComposerOpen(false)} aria-label="Close"><X size={19} /></button></div><textarea autoFocus maxLength={80} value={noteText} onChange={(event) => setNoteText(event.target.value)} placeholder="What’s on your mind?" /><button className="primary-button full-width" onClick={showNote} disabled={!noteText.trim()}>Share note</button></section></div>}
+    {messageComposerOpen && <div className="messages-modal-backdrop" onClick={() => setMessageComposerOpen(false)}><section className="messages-compose-modal" onClick={(event) => event.stopPropagation()}><div className="messages-modal-head"><h2>New message</h2><button className="icon-button" onClick={() => setMessageComposerOpen(false)} aria-label="Close"><X size={19} /></button></div><label className="field"><span>To</span><input autoFocus value={newMessageTo} onChange={(event) => setNewMessageTo(event.target.value)} placeholder="Friend’s name" /></label><p className="muted">Choose someone from your Twikky circle to start a conversation.</p><button className="primary-button full-width" disabled={!newMessageTo.trim()} onClick={() => { setSelected(newMessageTo.trim()); setMessageComposerOpen(false); setNewMessageTo('') }}>Start conversation <ChevronRight size={16} /></button></section></div>}
   </div>
 }
 
