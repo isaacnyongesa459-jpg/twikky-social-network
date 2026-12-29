@@ -323,3 +323,47 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   .messages-page .thread-item { padding:11px 13px; }
   .messages-page .thread-list { padding-bottom:10px; }
 }
+
+/* Friends page: compact Meta-style hierarchy in Twikky theme */
+.friends-page { width:min(680px,100%); }
+.friends-page-header { display:flex; align-items:center; gap:8px; min-height:46px; margin-bottom:13px; }
+.friends-page-header h1 { flex:1; margin:0; font-size:24px; letter-spacing:-.05em; }
+.friends-back { display:grid; place-items:center; width:34px; height:34px; color:var(--text); background:transparent; border-radius:50%; }
+.friends-back:hover { color:var(--gold); background:var(--surface-2); }
+.friends-filter-row { display:flex; gap:8px; overflow:auto; padding:1px 0 13px; scrollbar-width:none; border-bottom:1px solid var(--border); }
+.friends-filter-row::-webkit-scrollbar { display:none; }
+.friends-filter { display:flex; align-items:center; gap:6px; flex:none; padding:9px 12px; border:1px solid var(--border); border-radius:20px; color:var(--muted); background:var(--surface); font-size:10px; white-space:nowrap; }
+.friends-filter.active { border-color:rgba(168,230,207,.35); color:var(--text); background:rgba(168,230,207,.08); }
+.friends-filter i { width:7px; height:7px; border-radius:50%; background:var(--success); }
+.friends-filter b { min-width:17px; height:17px; display:grid; place-items:center; border-radius:50%; color:#080808; background:var(--gold); font-size:8px; }
+.friends-activity { display:flex; align-items:center; gap:13px; padding:15px 2px; border-bottom:1px solid var(--border); }
+.activity-avatars { display:flex; flex:none; padding-left:5px; }
+.activity-avatars .avatar { width:35px; height:35px; border:2px solid var(--bg); margin-left:-7px; font-size:9px; }
+.friends-activity p { margin:0; color:var(--muted); font-size:11px; line-height:1.45; }
+.friends-activity strong { color:var(--text); }
+.people-suggestions { padding-top:22px; }
+.people-suggestions h2 { margin:0 0 7px; font-size:17px; letter-spacing:-.035em; }
+.people-list { border-top:1px solid var(--border); }
+.person-row { display:flex; align-items:center; gap:13px; padding:14px 2px; border-bottom:1px solid var(--border); }
+.person-avatar { position:relative; flex:none; }
+.person-avatar .avatar { width:68px; height:68px; font-size:17px; }
+.person-avatar .online-dot { right:1px; bottom:3px; width:11px; height:11px; border-color:var(--bg); }
+.person-row-body { display:flex; flex:1; min-width:0; flex-direction:column; gap:6px; }
+.person-row-body>strong { color:var(--text); font-size:13px; }
+.person-row-body>small { color:var(--muted); font-size:10px; }
+.person-row-actions { display:flex; gap:8px; margin-top:2px; }
+.person-row-actions button { min-width:112px; height:34px; padding:0 13px; border-radius:9px; font-size:10px; font-weight:700; }
+.add-friend-button { color:#080808; background:var(--gold); }
+.add-friend-button:hover { filter:brightness(1.08); }
+.friends-state-button { color:var(--gold); border:1px solid rgba(255,212,0,.65); background:rgba(255,212,0,.09); }
+.remove-friend-button { color:var(--text); background:var(--surface-3); }
+.remove-friend-button:hover { background:var(--border); }
+@media (max-width:720px) {
+  .friends-page { width:100%; }
+  .friends-page-header { margin-bottom:8px; }
+  .friends-filter-row { margin:0 -1px; }
+  .friends-activity { padding:13px 0; }
+  .person-row { padding:13px 0; gap:11px; }
+  .person-avatar .avatar { width:64px; height:64px; }
+  .person-row-actions button { min-width:0; flex:1; }
+}
