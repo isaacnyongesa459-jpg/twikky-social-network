@@ -209,3 +209,50 @@ button:disabled { opacity:.5; cursor:not-allowed; }
   .menu-hub-head { margin-bottom:14px; }
   .menu-shortcut { min-height:72px; }
 }
+
+/* Expanded profile surface */
+.profile-sections { display:grid; gap:16px; margin-top:16px; }
+.profile-info-card { padding:18px; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+.profile-info-card .card-heading { margin-bottom:14px; }
+.profile-info-card .card-heading>span { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; }
+.profile-detail-list { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.profile-detail-list>div { display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:11px; background:var(--surface-2); }
+.profile-detail-list>div>svg { flex:none; color:var(--gold); margin-top:1px; }
+.profile-detail-list span { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.profile-detail-list strong { font-size:10px; line-height:1.35; }
+.profile-detail-list small { color:var(--muted); font-size:9px; }
+.profile-summary-icons { display:flex; flex-wrap:wrap; gap:10px; margin-top:11px; color:var(--muted); font-size:9px; }
+.profile-summary-icons span { display:flex; align-items:center; gap:5px; }
+.profile-summary-icons svg { color:var(--gold); }
+.interest-pills { display:flex; flex-wrap:wrap; gap:8px; }
+.interest-pills span { padding:8px 10px; border:1px solid rgba(255,212,0,.22); border-radius:20px; color:var(--gold-soft); background:rgba(255,212,0,.06); font-size:9px; }
+.profile-friends-row { display:flex; gap:13px; overflow:auto; padding:2px 0 4px; scrollbar-width:none; }
+.profile-friends-row::-webkit-scrollbar { display:none; }
+.profile-friend { display:flex; flex:0 0 64px; flex-direction:column; align-items:center; gap:5px; color:var(--text); background:transparent; text-align:center; }
+.profile-friend strong { width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:9px; }
+.profile-friend small { width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:7px; }
+.profile-friend .online-dot { border-color:var(--surface); }
+.profile-collapse-button { width:100%; border:0; color:var(--text); background:transparent; text-align:left; }
+.profile-collapse-button>svg { color:var(--muted); }
+.highlight-row { display:flex; gap:11px; overflow:auto; }
+.highlight-add { min-width:150px; min-height:106px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:6px; padding:14px; border:1px dashed rgba(255,212,0,.55); border-radius:12px; color:var(--gold); background:rgba(255,212,0,.04); text-align:left; }
+.highlight-add strong { color:var(--text); font-size:10px; }
+.highlight-add small,.highlight-empty { color:var(--muted); font-size:9px; }
+.highlight-empty { display:flex; align-items:center; min-width:190px; padding:13px; border:1px solid var(--border); border-radius:12px; line-height:1.4; }
+.profile-posts-heading { display:flex; align-items:baseline; justify-content:space-between; margin:8px 0 12px; }
+.profile-posts-heading h3 { margin:0; font-size:20px; letter-spacing:-.04em; }
+.profile-posts-heading span { color:var(--muted); font-size:9px; }
+.profile-composer { display:flex; align-items:center; gap:9px; padding:12px; border:1px solid var(--border); border-radius:13px; background:var(--surface); }
+.profile-composer>span { flex:1; color:var(--muted); font-size:11px; }
+.profile-composer .icon-button { color:var(--gold); }
+.profile-post-pills { display:flex; gap:7px; margin:9px 0 16px; }
+.profile-post-pills button { display:flex; align-items:center; gap:5px; padding:7px 10px; border:1px solid var(--border); border-radius:15px; color:var(--muted); background:var(--surface-2); font-size:9px; }
+.profile-post-pills button:hover { color:var(--gold); border-color:rgba(255,212,0,.4); }
+.profile-posts .post-card { margin-bottom:12px; }
+@media (max-width:720px) {
+  .profile-detail-list { grid-template-columns:1fr; }
+  .profile-info-card { padding:14px; }
+  .profile-summary-icons { flex-direction:column; gap:6px; }
+  .profile-post-pills { overflow:auto; }
+  .profile-post-pills button { flex:none; }
+}
